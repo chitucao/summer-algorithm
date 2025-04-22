@@ -333,13 +333,22 @@ public class ListGraph<V, E> implements Graph<V, E> {
 
     /**
      * 使用 Prim 算法计算图的最小生成树（MST）。
+     *
+     * @return 最小生成树的边集合。
+     */
+    @Override
+    public Set<EdgeInfo<V, E>> mst() {
+        return primMst();
+    }
+
+    /**
+     * 使用 Prim 算法计算图的最小生成树（MST）。
      * -1.基于切分定理
      * -2.Prim 以顶点为中心，适合稠密图
      *
      * @return 最小生成树的边集合。
      */
-    @Override
-    public Set<EdgeInfo<V, E>> primMst() {
+    private Set<EdgeInfo<V, E>> primMst() {
         // 任意选取一个节点
         Iterator<Vertex<V, E>> iterator = vertices.values().iterator();
         if (!iterator.hasNext()) {
@@ -374,8 +383,7 @@ public class ListGraph<V, E> implements Graph<V, E> {
      *
      * @return 最小生成树的边集合。
      */
-    @Override
-    public Set<EdgeInfo<V, E>> kruskalMst() {
+    private Set<EdgeInfo<V, E>> kruskalMst() {
         int edgeSize = vertices.size() - 1; // 最小生成树边的数量等于顶点的数量减1
         if (edgeSize == -1) {
             return null;
@@ -401,4 +409,283 @@ public class ListGraph<V, E> implements Graph<V, E> {
 
         return result;
     }
+
+    /**
+     * 计算从指定起点到其他所有顶点的最短路径。
+     *
+     * @param begin 起点顶点。
+     * @return 包含从起点到其他顶点的最短路径信息的映射。
+     */
+    @Override
+    public Map<V, PathInfo<V, E>> shortestPath(V begin) {
+        return dijkstraShortestPath(begin);
+        //        return bellmanFordShortestPath(begin);
+    }
+
+    /**
+     * 使用 Dijkstra 算法计算从指定起点到其他所有顶点的最短路径。
+     * 
+     * @param begin 起点顶点。
+     * @return 包含从起点到其他顶点的最短路径信息的映射。
+     */
+    private Map<V, PathInfo<V, E>> dijkstraShortestPath(V begin) {
+        Vertex<V, E> beginVertex = vertices.get(begin);
+        if (beginVertex == null) {
+            return null; // 如果起点不存在，返回 null。
+        }
+
+        Map<V, PathInfo<V, E>> selectedPaths = new HashMap<>(); // 已确定最短路径的顶点集合。
+        Map<Vertex<V, E>, PathInfo<V, E>> paths = new HashMap<>(); // 当前候选路径集合。
+        paths.put(beginVertex, new PathInfo<>(weightManager.zero())); // 初始化起点到自身的最短路径为 0。
+
+        while (!paths.isEmpty()) {
+            Map.Entry<Vertex<V, E>, PathInfo<V, E>> minEntry = getMinPath(paths); // 获取当前候选路径中权重最小的路径。
+            Vertex<V, E> minVertex = minEntry.getKey(); // 权重最小路径对应的顶点。
+            PathInfo<V, E> minPath = minEntry.getValue(); // 权重最小路径的信息。
+
+            selectedPaths.put(minVertex.value, minPath); // 将该路径加入已确定最短路径集合。
+            paths.remove(minVertex); // 从候选路径集合中移除该路径。
+
+            // 对当前顶点的所有出边进行松弛操作。
+            for (Edge<V, E> edge : minVertex.outEdges) {
+                if (selectedPaths.containsKey(edge.to.value)) {
+                    continue; // 如果目标顶点已经确定了最短路径，则跳过松弛操作。
+                }
+                relaxForDijkstra(edge, minPath, paths); // 执行松弛操作。
+            }
+        }
+
+        selectedPaths.remove(begin); // 移除起点到自身的路径（通常不需要）。
+        return selectedPaths; // 返回从起点到其他顶点的最短路径集合。
+    }
+
+    /**
+     * 执行 Dijkstra 算法中的松弛操作。
+     * 
+     * @param edge 当前处理的边。
+     * @param fromPath 当前顶点的最短路径信息。
+     * @param paths 候选路径集合。
+     */
+    private void relaxForDijkstra(Edge<V, E> edge, PathInfo<V, E> fromPath, Map<Vertex<V, E>, PathInfo<V, E>> paths) {
+
+        // 计算新的可能最短路径：起点到当前顶点的最短路径 + 边的权重。
+        E newWeight = weightManager.add(fromPath.weight, edge.weight);
+
+        // 获取目标顶点的当前最短路径信息。
+        PathInfo<V, E> oldPath = paths.get(edge.to);
+
+        // 如果已有路径且新的路径不更优，则无需更新。
+        if (oldPath != null && weightManager.compare(newWeight, oldPath.weight) >= 0) {
+            return;
+        }
+
+        // 如果目标顶点尚未有路径信息，则初始化一个新路径。
+        if (oldPath == null) {
+            oldPath = new PathInfo<>();
+            paths.put(edge.to, oldPath);
+        } else {
+            oldPath.edgeInfos.clear(); // 清空旧路径的边信息。
+        }
+
+        // 更新目标顶点的最短路径信息。
+        oldPath.weight = newWeight; // 设置新的最短路径权重。
+        oldPath.edgeInfos.addAll(fromPath.edgeInfos); // 添加当前路径的边信息。
+        oldPath.edgeInfos.add(edge.info()); // 添加当前边的信息。
+    }
+
+    /**
+     * 获取候选路径集合中权重最小的路径。
+     * 
+     * @param paths 候选路径集合。
+     * @return 权重最小的路径条目。
+     */
+    private Map.Entry<Vertex<V, E>, PathInfo<V, E>> getMinPath(Map<Vertex<V, E>, PathInfo<V, E>> paths) {
+        Iterator<Map.Entry<Vertex<V, E>, PathInfo<V, E>>> it = paths.entrySet().iterator();
+        Map.Entry<Vertex<V, E>, PathInfo<V, E>> minEntry = it.next(); // 初始化为第一个路径条目。
+
+        // 遍历候选路径集合，寻找权重最小的路径。
+        while (it.hasNext()) {
+            Map.Entry<Vertex<V, E>, PathInfo<V, E>> entry = it.next();
+            if (weightManager.compare(entry.getValue().weight, minEntry.getValue().weight) < 0) {
+                minEntry = entry; // 更新为更小权重的路径条目。
+            }
+        }
+
+        return minEntry; // 返回权重最小的路径条目。
+    }
+
+    /**
+     * 使用 Bellman-Ford 算法计算从指定起点到其他所有顶点的最短路径。
+     * 该算法可以处理负权重边，并且能够检测负权环。
+     * -1 关键特性
+     * --1.1 支持负权边：与Dijkstra算法不同，Bellman-Ford允许边权重为负值
+     * --1.2 检测负权环：通过额外一轮松弛操作，可有效识别图中的负权环
+     * --1.3 时间复杂度： O(V \times E) ，适用于稀疏图（边数较少）
+     *
+     * @param begin 起点顶点。
+     * @return 包含从起点到其他顶点的最短路径信息的映射。如果存在负权环，则返回 null。
+     */
+    private Map<V, PathInfo<V, E>> bellmanFordShortestPath(V begin) {
+        Vertex<V, E> beginVertex = vertices.get(begin);
+        if (beginVertex == null) {
+            return null; // 如果起点不存在，返回 null。
+        }
+
+        Map<V, PathInfo<V, E>> selectedPaths = new HashMap<>(); // 存储已确定的最短路径。
+        selectedPaths.put(begin, new PathInfo<>(weightManager.zero())); // 初始化起点到自身的最短路径为 0。
+
+        int count = vertices.size() - 1; // 需要进行 v - 1 次松弛操作。
+        for (int i = 0; i < count; i++) { // 进行 v - 1 次迭代。
+            for (Edge<V, E> edge : edges) { // 对每条边进行松弛操作。
+                PathInfo<V, E> fromPath = selectedPaths.get(edge.from.value); // 获取起点的最短路径信息。
+                if (fromPath == null) {
+                    continue; // 如果起点没有最短路径信息，跳过当前边。
+                }
+                relax(edge, fromPath, selectedPaths); // 执行松弛操作。
+            }
+        }
+
+        // 检测是否存在负权环。
+        for (Edge<V, E> edge : edges) {
+            PathInfo<V, E> fromPath = selectedPaths.get(edge.from.value); // 获取起点的最短路径信息。
+            if (fromPath == null) {
+                continue; // 如果起点没有最短路径信息，跳过当前边。
+            }
+            if (relax(edge, fromPath, selectedPaths)) { // 再次执行松弛操作，检查是否能进一步优化路径。
+                System.out.println("有负权环"); // 如果能进一步优化路径，说明存在负权环。
+                return null; // 返回 null 表示存在负权环。
+            }
+        }
+
+        selectedPaths.remove(begin); // 移除起点到自身的路径（通常不需要）。
+        return selectedPaths; // 返回从起点到其他顶点的最短路径集合。
+    }
+
+    /**
+     * 执行 Bellman-Ford 算法中的松弛操作。
+     * 
+     * @param edge 当前处理的边。
+     * @param fromPath 当前顶点的最短路径信息。
+     * @param paths 候选路径集合。
+     * @return 如果路径被更新，返回 true；否则返回 false。
+     */
+    private boolean relax(Edge<V, E> edge, PathInfo<V, E> fromPath, Map<V, PathInfo<V, E>> paths) {
+        // 计算新的可能最短路径：起点到当前顶点的最短路径 + 边的权重。
+        E newWeight = weightManager.add(fromPath.weight, edge.weight);
+
+        // 获取目标顶点的当前最短路径信息。
+        PathInfo<V, E> oldPath = paths.get(edge.to.value);
+
+        // 如果已有路径且新的路径不更优，则无需更新。
+        if (oldPath != null && weightManager.compare(newWeight, oldPath.weight) >= 0) {
+            return false;
+        }
+
+        // 如果目标顶点尚未有路径信息，则初始化一个新路径。
+        if (oldPath == null) {
+            oldPath = new PathInfo<>();
+            paths.put(edge.to.value, oldPath);
+        } else {
+            oldPath.edgeInfos.clear(); // 清空旧路径的边信息。
+        }
+
+        // 更新目标顶点的最短路径信息。
+        oldPath.weight = newWeight; // 设置新的最短路径权重。
+        oldPath.edgeInfos.addAll(fromPath.edgeInfos); // 添加当前路径的边信息。
+        oldPath.edgeInfos.add(edge.info()); // 添加当前边的信息。
+
+        return true; // 返回 true 表示路径被更新。
+    }
+
+    /**
+     * 计算图中任意两个顶点之间的最短路径。
+     *
+     * @return 包含任意两个顶点之间最短路径信息的嵌套映射。
+     */
+    @Override
+    public Map<V, Map<V, PathInfo<V, E>>> shortestPath() {
+        return floydWarshallShortestPath();
+    }
+
+    /**
+     * 基于 Floyd-Warshall 算法计算图中任意两个顶点之间的最短路径。
+     * 适用于稠密图。算法通过动态规划的思想，
+     * 遍历所有顶点对，并尝试通过中间顶点优化路径，最终得到任意两点间的最短路径。
+     *
+     * @return 包含任意两个顶点之间最短路径信息的嵌套映射。
+     */
+    private Map<V, Map<V, PathInfo<V, E>>> floydWarshallShortestPath() {
+        Map<V, Map<V, PathInfo<V, E>>> paths = new HashMap<>(); // 存储所有顶点对的最短路径信息。
+
+        // 初始化：将图中的每条边作为初始路径。
+        for (Edge<V, E> edge : edges) {
+            Map<V, PathInfo<V, E>> map = paths.computeIfAbsent(edge.from.value, k -> new HashMap<>());
+
+            PathInfo<V, E> pathInfo = new PathInfo<>(edge.weight); // 创建路径信息对象。
+            pathInfo.edgeInfos.add(edge.info()); // 添加当前边的信息。
+            map.put(edge.to.value, pathInfo); // 将路径信息存储到映射中。
+        }
+
+        // 遍历所有顶点对 (v1, v3)，并通过中间顶点 v2 尝试优化路径。
+        vertices.forEach((V v2, Vertex<V, E> vertex2) -> { // 中间顶点 v2。
+            vertices.forEach((V v1, Vertex<V, E> vertex1) -> { // 起点 v1。
+                vertices.forEach((V v3, Vertex<V, E> vertex3) -> { // 终点 v3。
+                    if (v1.equals(v2) || v2.equals(v3) || v1.equals(v3)) {
+                        return; // 如果起点、终点或中间顶点重复，跳过当前组合。
+                    }
+
+                    // 获取从 v1 到 v2 的路径信息。
+                    PathInfo<V, E> path12 = getPathInfo(v1, v2, paths);
+                    if (path12 == null) {
+                        return; // 如果路径不存在，跳过当前组合。
+                    }
+
+                    // 获取从 v2 到 v3 的路径信息。
+                    PathInfo<V, E> path23 = getPathInfo(v2, v3, paths);
+                    if (path23 == null) {
+                        return; // 如果路径不存在，跳过当前组合。
+                    }
+
+                    // 获取从 v1 到 v3 的当前路径信息。
+                    PathInfo<V, E> path13 = getPathInfo(v1, v3, paths);
+
+                    // 计算通过 v2 的新路径权重。
+                    E newWeight = weightManager.add(path12.weight, path23.weight);
+
+                    // 如果已有路径且新的路径不更优，则无需更新。
+                    if (path13 != null && weightManager.compare(newWeight, path13.weight) >= 0) {
+                        return;
+                    }
+
+                    // 更新从 v1 到 v3 的路径信息。
+                    if (path13 == null) {
+                        path13 = new PathInfo<V, E>(); // 如果路径不存在，创建新路径。
+                        paths.get(v1).put(v3, path13);
+                    } else {
+                        path13.edgeInfos.clear(); // 清空旧路径的边信息。
+                    }
+
+                    path13.weight = newWeight; // 设置新的最短路径权重。
+                    path13.edgeInfos.addAll(path12.edgeInfos); // 添加从 v1 到 v2 的边信息。
+                    path13.edgeInfos.addAll(path23.edgeInfos); // 添加从 v2 到 v3 的边信息。
+                });
+            });
+        });
+
+        return paths; // 返回包含所有顶点对最短路径信息的嵌套映射。
+    }
+
+    /**
+     * 获取指定顶点对之间的路径信息。
+     * 
+     * @param from 起点顶点。
+     * @param to   终点顶点。
+     * @param paths 包含所有顶点对路径信息的嵌套映射。
+     * @return 如果路径存在，返回对应的路径信息；否则返回 null。
+     */
+    private PathInfo<V, E> getPathInfo(V from, V to, Map<V, Map<V, PathInfo<V, E>>> paths) {
+        Map<V, PathInfo<V, E>> map = paths.get(from); // 获取起点对应的路径映射。
+        return map == null ? null : map.get(to); // 返回终点对应的路径信息。
+    }
+
 }

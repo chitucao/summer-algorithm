@@ -1,6 +1,7 @@
 package top.chitucao.summerframework.algorithm.graph;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -103,12 +104,20 @@ public interface Graph<V, E> {
      *
      * @return 最小生成树的边集合。
      */
-    Set<EdgeInfo<V, E>> primMst();
+    Set<EdgeInfo<V, E>> mst();
 
     /**
-     * 使用 Kruskal 算法计算图的最小生成树（MST）。
+     * 计算从指定起点到其他所有顶点的最短路径。
      *
-     * @return 最小生成树的边集合。
+     * @param begin 起点顶点。
+     * @return 包含从起点到其他顶点的最短路径信息的映射。
      */
-    Set<EdgeInfo<V, E>> kruskalMst();
+    Map<V, PathInfo<V, E>> shortestPath(V begin);
+
+    /**
+     * 计算图中任意两个顶点之间的最短路径。
+     *
+     * @return 包含任意两个顶点之间最短路径信息的嵌套映射。
+     */
+    Map<V, Map<V, PathInfo<V, E>>> shortestPath();
 }
