@@ -6,27 +6,27 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * MapUnionFind
+ * GenericUnionFind
  *
  * @author chitucao(zhonggang.zhu)
- * @version Id: MapUnionFind.java, v 0.1 2025-04-18 17:29 chitucao Exp $$
+ * @version Id: GenericUnionFind.java, v 0.1 2025-04-18 17:29 chitucao Exp $$
  */
-public class MapUnionFind<V> implements UnionFind<V> {
+public class GenericUnionFind<V> implements UnionFind<V> {
 
     private final Map<V, Node<V>> nodes;
 
-    public MapUnionFind() {
+    public GenericUnionFind() {
         this.nodes = new HashMap<>();
     }
 
-    public MapUnionFind(V[] elements) {
+    public GenericUnionFind(V[] elements) {
         this.nodes = new HashMap<>();
         for (V element : elements) {
             add(element);
         }
     }
 
-    public MapUnionFind(Collection<V> elements) {
+    public GenericUnionFind(Collection<V> elements) {
         this.nodes = new HashMap<>();
         for (V element : elements) {
             add(element);
@@ -39,11 +39,6 @@ public class MapUnionFind<V> implements UnionFind<V> {
             return;
         }
         nodes.put(p, new Node<>(p));
-    }
-
-    @Override
-    public int getSize() {
-        return nodes.size();
     }
 
     @Override

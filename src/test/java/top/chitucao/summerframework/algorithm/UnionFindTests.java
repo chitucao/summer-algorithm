@@ -2,7 +2,7 @@ package top.chitucao.summerframework.algorithm;
 
 import org.junit.Test;
 
-import top.chitucao.summerframework.algorithm.unionfind.MapUnionFind;
+import top.chitucao.summerframework.algorithm.unionfind.GenericUnionFind;
 
 /**
  * UnionFindTests
@@ -15,7 +15,7 @@ public class UnionFindTests {
     @Test
     public void testMapUnionFind() {
         Integer[] arr = { 1, 2, 3, 9 };
-        MapUnionFind<Integer> uf = new MapUnionFind<>(arr);
+        GenericUnionFind<Integer> uf = new GenericUnionFind<>(arr);
 
         uf.union(1, 2);
         uf.union(2, 3);

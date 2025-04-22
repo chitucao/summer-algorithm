@@ -4,7 +4,7 @@ import java.util.*;
 
 import top.chitucao.summerframework.algorithm.heap.Heap;
 import top.chitucao.summerframework.algorithm.heap.MinHeap;
-import top.chitucao.summerframework.algorithm.unionfind.MapUnionFind;
+import top.chitucao.summerframework.algorithm.unionfind.GenericUnionFind;
 import top.chitucao.summerframework.algorithm.unionfind.UnionFind;
 
 /**
@@ -391,7 +391,7 @@ public class ListGraph<V, E> implements Graph<V, E> {
 
         Set<EdgeInfo<V, E>> result = new HashSet<>();
 
-        UnionFind<Vertex<V, E>> uf = new MapUnionFind<>();
+        UnionFind<Vertex<V, E>> uf = new GenericUnionFind<>();
         for (Vertex<V, E> vertex : vertices.values()) {
             uf.add(vertex);
         }
