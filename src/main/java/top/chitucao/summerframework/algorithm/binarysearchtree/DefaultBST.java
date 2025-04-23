@@ -7,14 +7,14 @@ import java.util.Stack;
 import top.chitucao.summerframework.algorithm.common.Node;
 
 /**
- * SummerBST 是一个二叉搜索树（Binary Search Tree, BST）的具体实现类。
+ * DefaultBST 是一个二叉搜索树（Binary Search Tree, BST）的具体实现类。
  * 该类支持对二叉搜索树的基本操作，包括添加、删除、查找、遍历等。
  *
  * @param <E> 树中存储的元素类型，必须实现 Comparable 接口以支持比较操作。
  * @author chitucao(zhonggang.zhu)
- * @version Id: SummerBST.java, v 0.1 2025-04-22 16:48 chitucao Exp $$
+ * @version Id: DefaultBST.java, v 0.1 2025-04-22 16:48 chitucao Exp $$
  */
-public class SummerBST<E extends Comparable<E>> implements BST<E> {
+public class DefaultBST<E extends Comparable<E>> implements BST<E> {
 
     private Node<E> root; // 二叉搜索树的根节点。
     private int     size; // 树中元素的数量。
@@ -22,7 +22,7 @@ public class SummerBST<E extends Comparable<E>> implements BST<E> {
     /**
      * 构造一个新的空二叉搜索树实例。
      */
-    public SummerBST() {
+    public DefaultBST() {
         this.root = null;
         size = 0;
     }
