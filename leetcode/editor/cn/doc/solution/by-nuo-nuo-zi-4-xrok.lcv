@@ -1,0 +1,586 @@
+三种方法分别来自[@jyd](/u/jyd/)[@ivan_allen](/u/ivan_allen/)[@chu-yang-er-shi-er](/u/chu-yang-er-shi-er/)
+在大佬的基础上加上自己的思考
+Hope it hleps~
+
+#### 48 排序链表
+
+[148. 排序链表](https://leetcode.cn/problems/sort-list/)
+
+##### 思路：
+
+**三种方法：①归并排序（递归法）②归并排序（迭代法）③快速排序**
+
+###### **①归并排序（递归法）**
+
+首先我们来了解一下数组中如何进行归并排序
+
+https://blog.csdn.net/qq_35344198/article/details/106857042
+
+我们数组拆分为两半，对两边都进行并归排序，然后按照升序合并【上面网址中的图非常清晰】
+
+代码如下：
+
+* java
+
+```java
+class Solution {
+    public int[] sortArray(int[] nums) {
+        mergeSort(nums, 0, nums.length-1);
+        return nums;
+    }
+
+    // mergeSort方法 将数组拆分为两半，每一边都进行mergeSort，然后按照升序合并
+    public void mergeSort(int[] nums, int start, int end) {
+        if (start>=end) {
+            return;
+        }
+        
+        int mid = start+(end-start)/2;
+        mergeSort(nums, start, mid);
+        mergeSort(nums, mid+1, end);
+        merge(nums, start, mid,  end);
+    }
+
+    // merge方法
+    public void merge(int[] nums, int start, int mid, int end) {
+        int[] tmpArr = new int[end-start+1];
+        int p1 = start;
+        int p2 = mid+1;
+        int p = 0;
+        while (p1<=mid && p2<=end) {
+            if (nums[p1]<nums[p2]) {
+                tmpArr[p++] = nums[p1++];
+            } else {
+                tmpArr[p++] = nums[p2++];
+            }
+        }
+        
+        while (p1<=mid) {
+            tmpArr[p++] = nums[p1++];
+        }
+        
+        while (p2<=end) {
+            tmpArr[p++] = nums[p2++];
+        }
+        
+        for (int i=0; i<tmpArr.length; i++) {
+            nums[start+i] = tmpArr[i];
+        }
+    }
+}
+
+```
+
+现在我们需要在链表中进行归并排序(递归法)
+
+需要的子方法：
+
+- **mergeSort：**每次找到链表的中点，断开，对两边分别进行mergeSort
+
+* java
+
+```java
+public ListNode mergeSort(ListNode head) {
+    // 当head.next==null时 说明当前链表只有一个元素 无序再排序
+    if (head==null || head.next==null) {
+        return head;
+    }
+    // 找到中间节点
+    ListNode mid = findMid(head);
+    // 存储中间节点的下一个结点
+    ListNode next = mid.next;
+    // 从中间结点断开 分别对两边进行mergeSort
+    mid.next = null;
+    // 返回排序后的头节点
+    ListNode left = mergeSort(head);
+    ListNode right = mergeSort(next);
+
+    // 返回合并之后的头节点
+    return merge(left, right);
+}
+```
+
+- **findMid：**找到链表的中点
+
+* java
+
+```java
+// 找到一个链表的中点
+public ListNode findMid(ListNode head) {
+    if (head==null) return head;
+
+    ListNode fast = head.next;  // 快指针 每次走2步
+    ListNode slow = head;       // 慢指针 每次走1步
+    while (fast!=null && fast.next!=null) {
+        fast = fast.next.next;
+        slow = slow.next;
+    }
+    return slow;
+}
+```
+
+- **merge：**给两个升序的链表，将其合并为一个升序的链表
+
+* java
+
+```java
+public ListNode merge(ListNode l1, ListNode l2) {
+    ListNode dummy = new ListNode(-1);
+    ListNode curr = dummy;
+    while (l1!=null && l2!=null) {
+        if (l1.val<l2.val) {
+            curr.next = l1;
+            l1 = l1.next;
+        } else {
+            curr.next = l2;
+            l2 = l2.next;
+        }
+        curr = curr.next;
+    }
+
+    if (l1!=null) {
+        curr.next = l1;
+    }
+
+    if (l2!=null) {
+        curr.next = l2;
+    }
+    return dummy.next;
+}
+```
+
+**时空复杂度分析：**
+
+- 时间复杂度：O(nlogn)
+- 空间复杂度：O(logn)
+
+**最终代码：**
+
+* java
+
+```java
+class Solution {
+    public ListNode sortList(ListNode head) {
+        return mergeSort(head);
+    }
+
+    // 找到一个链表的中点
+    public ListNode findMid(ListNode head) {
+        if (head==null) return head;
+
+        ListNode fast = head.next;  // 快指针 每次走2步
+        ListNode slow = head;       // 慢指针 每次走1步
+        while (fast!=null && fast.next!=null) {
+            fast = fast.next.next;
+            slow = slow.next;
+        }
+        return slow;
+    }
+
+    public ListNode mergeSort(ListNode head) {
+        // 当head.next==null时 说明当前链表只有一个元素 无序再排序
+        if (head==null || head.next==null) {
+            return head;
+        }
+        // 找到中间节点
+        ListNode mid = findMid(head);
+        // 存储中间节点的下一个结点
+        ListNode next = mid.next;
+        // 从中间结点断开 分别对两边进行mergeSort
+        mid.next = null;
+        // 返回排序后的头节点
+        ListNode left = mergeSort(head);
+        ListNode right = mergeSort(next);
+
+        // 返回合并之后的头节点
+        return merge(left, right);
+    }
+
+    public ListNode merge(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode(-1);
+        ListNode curr = dummy;
+        while (l1!=null && l2!=null) {
+            if (l1.val<l2.val) {
+                curr.next = l1;
+                l1 = l1.next;
+            } else {
+                curr.next = l2;
+                l2 = l2.next;
+            }
+            curr = curr.next;
+        }
+
+        if (l1!=null) {
+            curr.next = l1;
+        }
+
+        if (l2!=null) {
+            curr.next = l2;
+        }
+        return dummy.next;
+    }
+}
+```
+
+###### ②归并排序（迭代法）
+
+同样用到的方法：
+
+**merge(l1, l2):**将l1、l2两个链表合并，返回合并后的头节点
+
+**cut(l, step):**将链表l切掉前step个结点，返回后半部分的链表头
+
+* 
+
+```
+一个需要排序的链表4->3->1->7->8->9->2->11->5->6
+---------------------------------------------------------------------------
+step=1:(4)->(3)->(1)->(7)->(8)->(9)->(2)->(11)->(5)->(6)
+	   链表被分割为每1个结点1个子链表
+merge: (3->4)->(1->7)->(8->9)->(2->11)->(5->6)
+---------------------------------------------------------------------------
+step=2:(3->4)->(1->7)->(8->9)->(2->11)->(5->6)
+	   链表被分割为每2个结点1个子链表
+merge: (1->3->4->7)->(2->8->9->11)->(5->6)
+---------------------------------------------------------------------------
+step=4:(1->3->4->7)->(2->8->9->11)->(5->6)
+	   链表被分割为每4个结点1个子链表
+merge: (1->2->3->4->7->8->9->11)->(5->6)
+---------------------------------------------------------------------------
+step=8:(1->2->3->4->7->8->9->11)->(5->6)
+	   链表被分割为每8个结点1个子链表
+merge: (1->2->3->4->5->6->7->8->9->11)
+---------------------------------------------------------------------------
+step=16:(1->2->3->4->5->6->7->8->9->11)
+	   链表被分割为每16个结点1个子链表 此时step>=链表的长度，说明链表已经有序，可以返回结果
+```
+
+**执行流程图**
+
+![排序链表1.png](https://pic.leetcode-cn.com/1659328927-oGEPtf-%E6%8E%92%E5%BA%8F%E9%93%BE%E8%A1%A81.png)
+
+![排序链表2.png](https://pic.leetcode-cn.com/1659328938-LIpnHX-%E6%8E%92%E5%BA%8F%E9%93%BE%E8%A1%A82.png)
+
+我们可以使用两层循环：
+
+- 外层循环遍历step，每次都是上一次的2倍，`step*=2`
+
+- 内层循环遍历链表，left作为当前被分割的section1，right作为section2，长度都为step，进行merge。直到处理完整个链表
+
+- 
+
+  * java
+
+  ```java
+  // 循环遍历
+  // 外层遍历step 内层处理每step个元素进行一次merge
+  for (int step=1; step<len; step*=2) {
+      ListNode tail = dummy;
+      curr = dummy.next;
+      while (curr!=null) {
+          ListNode left = curr;
+          ListNode right = cut(left, step);
+          curr = cut(right, step);
+          tail.next = merge(left, right);
+          while (tail.next!=null) {
+              tail = tail.next;
+          }
+      }
+  }
+  ```
+
+**cut方法**
+
+* java
+
+```java
+// 将链表从from开始切掉前step个元素，返回后一个元素
+public ListNode cut(ListNode from, int step) {
+    step--;
+    while (from!=null && step>0) {
+        from = from.next;
+        step--;
+    }
+    if (from==null) {
+        return null;
+    } else {
+        ListNode next = from.next;
+        from.next = null;
+        return next;
+    }
+}
+```
+
+**merge方法**
+
+* java
+
+```java
+// 将两个有序链表合并成一个，返回合并后的头节点
+public ListNode merge(ListNode l1, ListNode l2) {
+    ListNode dummy = new ListNode();
+    ListNode curr = dummy;
+    while (l1!=null && l2!=null) {
+        if (l1.val<l2.val) {
+            curr.next = l1;
+            l1 = l1.next;
+        } else {
+            curr.next = l2;
+            l2 = l2.next;
+        }
+        curr = curr.next;
+    }
+    if (l1!=null) {
+        curr.next = l1;
+    }
+    if (l2!=null) {
+        curr.next = l2;
+    }
+    return dummy.next;
+}
+```
+
+**最终代码**
+
+* java
+
+```java
+class Solution {
+    public ListNode sortList(ListNode head) {
+        ListNode dummy = new ListNode(-1, head);
+        // 获取链表的长度
+        int len = 0;
+        ListNode curr = head;
+        while (curr!=null) {
+            len++;
+            curr = curr.next;
+        }
+
+        // 循环遍历
+        // 外层遍历step 内层处理每step个元素进行一次merge
+        for (int step=1; step<len; step*=2) {
+            ListNode tail = dummy;
+            curr = dummy.next;
+            while (curr!=null) {
+                ListNode left = curr;
+                ListNode right = cut(left, step);
+                curr = cut(right, step);
+                tail.next = merge(left, right);
+                while (tail.next!=null) {
+                    tail = tail.next;
+                }
+            }
+        }
+    return dummy.next;
+    }
+
+    // 将链表从from开始切掉前step个元素，返回后一个元素
+    public ListNode cut(ListNode from, int step) {
+        step--;
+        while (from!=null && step>0) {
+            from = from.next;
+            step--;
+        }
+        if (from==null) {
+            return null;
+        } else {
+            ListNode next = from.next;
+            from.next = null;
+            return next;
+        }
+    }
+
+    // 将两个有序链表合并成一个，返回合并后的头节点
+    public ListNode merge(ListNode l1, ListNode l2) {
+        ListNode dummy = new ListNode();
+        ListNode curr = dummy;
+        while (l1!=null && l2!=null) {
+            if (l1.val<l2.val) {
+                curr.next = l1;
+                l1 = l1.next;
+            } else {
+                curr.next = l2;
+                l2 = l2.next;
+            }
+            curr = curr.next;
+        }
+        if (l1!=null) {
+            curr.next = l1;
+        }
+        if (l2!=null) {
+            curr.next = l2;
+        }
+        return dummy.next;
+    }
+}
+```
+
+###### ③快速排序
+
+在做链表的快速排序之前，我们再来复习一下数组的快速排序
+
+* java
+
+```java
+// 三路快排
+class Solution {
+
+    private static final Random random = new Random(System.currentTimeMillis());
+    public int[] sortArray(int[] nums) {
+        quickSort(nums, 0, nums.length-1);
+        return nums;
+    }
+
+    public void quickSort(int[] nums, int left, int right) {
+        if (left>=right) {
+            return;
+        }
+        // goal: [left right]
+        // random.nextInx(right-left) [0...right-left)
+        // random.nextInt(right-left+1) [0...right-left]
+        // left+random.nextInt(right-left+1) [left...right]
+        int randomIndex = left + random.nextInt(right-left+1);
+        swap(nums, left, randomIndex);
+        int pivot = nums[left];
+
+        // nums[left+1...lt] < pivot
+        // nums(lt...i) = pivot
+        // nums(gt...right] > pivot
+        int lt = left;
+        int gt = right;
+        int i = left+1;
+        while (i<=gt) {
+            if (nums[i]<pivot) {
+                lt++;
+                swap(nums, lt, i);
+                i++;
+            } else if (nums[i]==pivot) {
+                i++;
+            } else {
+                swap(nums, i, gt);
+                gt--;
+            }
+        }
+        swap(nums, left, lt);
+        quickSort(nums, left, lt-1);
+        quickSort(nums, gt+1, right);
+    }
+
+    public void swap(int[] nums, int index1, int index2) {
+        int tmp = nums[index1];
+        nums[index1] = nums[index2];
+        nums[index2] = tmp;
+    }
+}
+```
+
+我们链表也可以用同样的操作：
+
+- 用6个指针，分别指向小于部分的头`h1`和尾`t1`、等于部分的头`h2`和尾`t2`、大于部分的头`h3`和尾`t3`。
+
+  * java
+
+  ```java
+  // h1是存储<pivot的元素的头节点 t1是末尾结点(指向最后一个小于pivot的元素)
+  ListNode h1 = new ListNode();
+  ListNode h2 = new ListNode();
+  ListNode h3 = new ListNode();
+  ListNode t1 = h1;
+  ListNode t2 = h2;
+  ListNode t3 = h3;
+  ```
+
+  ​
+
+- 遍历待排序链表的每一个元素，如果当前结点是`<pivot`，将其从当前链表cut下来，加到`t1`后面，等于和大于同理
+
+  * java
+
+  ```java
+  if (curr.val<pivot) {
+      // 从原链表断开
+      curr.next = null;
+      // 接入到h1链表
+      t1.next = curr;
+      // 成为<pivot的链表中的最后一个结点
+      t1 = t1.next;
+  }
+  ```
+- 对于h1和h3的链表，递归继续排序，返回排序后链表的头节点（不是虚拟头节点h1、h3噢）
+
+- 最后将三个链表连起来，返回头节点
+
+* java
+
+```java
+class Solution {
+    public ListNode sortList(ListNode head) {
+        return quickSort(head);
+    }
+
+    public ListNode quickSort(ListNode head) {
+        if (head==null || head.next==null) {
+            return head;
+        }
+        ListNode h1 = new ListNode();
+        ListNode h2 = new ListNode();
+        ListNode h3 = new ListNode();
+        ListNode t1 = h1;
+        ListNode t2 = h2;
+        ListNode t3 = h3;
+        ListNode curr = head;
+        int pivot = getMid(head).val;  // 用中间节点的原因是，如果每次用最左边的结点，对于纯递增和纯递减的case就退化为O(n)
+
+        while (curr!=null) {
+            ListNode next = curr.next;
+            if (curr.val < pivot) {
+                curr.next = null;
+                t1.next = curr;
+                t1 = t1.next;
+            } else if (curr.val == pivot) {
+                curr.next = null;
+                t2.next = curr;
+                t2 = t2.next;
+            } else {
+                curr.next = null;
+                t3.next = curr;
+                t3 = t3.next;
+            }
+            curr = next;
+        }
+
+        // < 的链表和 > 的链表分别快排
+        h1 = quickSort(h1.next);
+        h3 = quickSort(h3.next);
+
+        // h1链表不一定有元素 h2链表一定有元素 先把h2、h3连起来
+        h2 = h2.next;
+        t2.next = h3;
+        // 如果h1链表为空 直接返回h2即可
+        // 否则找到h1链表的结尾，连上h2的头
+        if (h1==null) {
+            return h2;
+        } else {
+            t1 = h1;
+            // 找到t1链表的结尾
+            while (t1.next!=null) {
+                t1 = t1.next;
+            }
+            t1.next = h2;
+            return h1;
+        }
+    }
+
+    public ListNode getMid(ListNode head) {
+        ListNode fast = head;
+        ListNode slow = head;
+        while (fast!=null && fast.next!=null) {
+            fast = fast.next.next;
+            slow = slow.next;
+        }
+        return slow;
+    }
+
+}
+```
+

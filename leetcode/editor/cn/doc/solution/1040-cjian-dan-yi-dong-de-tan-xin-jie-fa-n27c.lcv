@@ -1,0 +1,55 @@
+![image.png](https://pic.leetcode-cn.com/1633747550-zgtFSy-image.png)
+
+### 解题思路
+
+思路
+- 排序保证有序性
+- 最大移动次数
+  - 每次移动必然会越来越收缩，即空位越来越少
+  - 最多移动的位置数量 - 移动后无法使用边缘位置数量
+  - 前者计算比较简单，就是整体范围减去存在的数量
+  - 后者考虑就是 3,5,7,8 里3，5之间的4，因为3移动后就无法再使用了，考虑两者（5-3-1 和 8-7-1 ）里最小即可
+- 最小移动次数
+  - 本质就是在一个窗口n内找到最多的石子
+  - 滑动窗口的思维：移动去计算窗口内的石子的数量m，那么需要填满则移动 n-m 次
+  - 坑：不满足上面的情况，例如 [6,5,4,3,10] （3,4,5,6,10） 有连续3-6，没有办法把10插入到这些空隙里，它不是 5-4=1, 而应该是2（即3-》8，10-》7）
+
+### 代码
+
+* cpp
+
+```cpp
+class Solution {
+public:
+    vector<int> numMovesStonesII(vector<int>& stones) {
+        // 先排序
+        sort(stones.begin(), stones.end());
+
+        int n = stones.size();
+        // 直接计算最大数字
+        // 因为有数量 >=3 条件，可以直接计算
+        int maxNum = (stones[n-1]-stones[0]+1-n) - min(stones[n-1]-stones[n-2]-1, stones[1]-stones[0]-1);
+        int minNum = maxNum;
+
+        // 滑动窗口(大小为n)去计算
+        for (int i = 0, j= 0; i < n; ++i)
+        {
+            // 这里要保证在范围内，所以是故意预先去计算下一个j，即j+1
+            while (j< n-1 && stones[j+1] - stones[i] +1 <= n)
+            {
+                ++j;
+            }
+            int currCost = n-(j-i+1);
+            // 考虑边缘情况为2的时候
+            if (j-i+1 == n-1 && stones[j]-stones[i]+1== n-1)
+            {
+                currCost = 2;
+            }
+            minNum = min(minNum, currCost);
+        }
+
+        return {minNum, maxNum};
+    }
+};
+```
+

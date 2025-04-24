@@ -1,0 +1,26 @@
+### 解题思路
+
+思路：二分。此题完美论证了二分使用的条件不在于“单调性”，而在于“边界”。拿这题来说，边界就是某一山峰所在的范围区间。
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public int findPeakElement(int[] nums) {
+        int l = 0, r = nums.length - 1;
+        while (l < r) {
+            int mid = (l + r) >> 1; // 向下取整，不会越界
+            // mid + 1不会越界的原因：mid是向下取整，最终l会等于r，此时会break掉while循环。
+            if (nums[mid] > nums[mid + 1]) // 说明峰值在左边。
+                r = mid;
+            else
+                l = mid + 1;
+        }
+
+        return l; // 返回l或r都行
+    }
+}
+```
+

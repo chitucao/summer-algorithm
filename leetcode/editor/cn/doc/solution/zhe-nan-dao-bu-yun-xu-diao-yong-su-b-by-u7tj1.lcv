@@ -1,0 +1,45 @@
+### 解题思路
+
+此处撰写解题思路
+
+### 代码
+
+* java
+
+```java
+class FileSystem {
+
+   final Map<String, Integer> map;
+
+    public FileSystem() {
+        map = new HashMap<>();
+    }
+    
+    public boolean createPath(String path, int value) {
+        String pPath = getParentPath(path);
+        if(map.containsKey(path) 
+            || (!"".equals(pPath) && !map.containsKey(pPath))) {
+                return false;
+            }
+        map.put(path, value);
+        return true;
+
+    }
+    
+    public int get(String path) {
+        return map.getOrDefault(path, -1);
+    }
+
+    public String getParentPath(String path){
+        return path.substring(0, path.lastIndexOf("/"));
+    }
+}
+
+/**
+ * Your FileSystem object will be instantiated and called as such:
+ * FileSystem obj = new FileSystem();
+ * boolean param_1 = obj.createPath(path,value);
+ * int param_2 = obj.get(path);
+ */
+```
+

@@ -1,0 +1,37 @@
+### 解题思路
+
+此处撰写解题思路
+
+### 代码
+
+* cpp
+
+```cpp
+class Solution
+{
+	public:
+		int countSubstrings(string s)
+		{
+			int cnt=0;
+			for(int i=0; i<s.size(); i++)
+			{
+				for(int j=i; j<s.size(); j++)//子序列回文计数
+					if(huiwen(s,i,j))
+						cnt++;
+			}
+			return cnt;
+		}
+		bool huiwen(string t,int r,int l)//判断是否回文
+		{
+			while(r<l)
+			{
+				if(t[r]!=t[l])
+					return false;
+				r++;
+				l--;
+			}
+			return true;
+		}
+};
+```
+

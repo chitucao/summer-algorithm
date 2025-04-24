@@ -1,0 +1,30 @@
+### 解题思路
+
+详情参考：https://labuladong.github.io/algo/4/33/134/
+需要注意的是在遇到 + - * / ) 以及len(s)==0 这六种情况下需要计算数值，并且赋值sgn为c
+
+### 代码
+
+* python3
+
+```python3
+class Solution():
+    def calculate(self,s: str) -> int:
+        def f(s):
+            num,sgn,st=0,'+',deque()
+            while len(s)>0:
+                c = s.pop(0)
+                if c.isdigit():
+                    num = 10*num + int(c)
+                if c=='(': num = f(s)
+                if c in ['+','-','*','/',')'] or len(s)==0:
+                    if sgn=='+': st.append(num)
+                    elif sgn=='-': st.append(-num)
+                    elif sgn=='*': st[-1] *= num
+                    elif sgn=='/': st[-1] = int(st[-1]/num)
+                    sgn,num = c,0
+                if c==')': break
+            return sum(st)
+        return f(list(s))
+```
+

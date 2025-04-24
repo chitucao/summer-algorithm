@@ -1,0 +1,1087 @@
+# **前言：**
+
+- 写完看了眼题解，发现题解基本一知半解，无论是阅读量高的还是新的。要么实现会超时、要么超内存，要么没发挥出正反前缀树的性能，要么没搞懂串转hash的精髓。
+- 可能是Python、JS等语言对性能的要求不高，一些题解，我试了试即使耗时2200ms还能击败45%就离谱，耗时1750ms都能击败95%就更离谱。C++最长通过耗时都1600ms。
+- 本题解最快144ms，比160ms快了16ms。用的正反前缀树匹配。加速代码方最前面可以提升部分时间。加速代码如下：
+
+* 
+
+```
+int init_ = []() {
+    cin.tie(nullptr)->sync_with_stdio(false);
+    return 0;
+}();
+```
+
+- 可能是当时提交的早，很多题解的实现其实都是超内存或超时的，当时应该是一些大用例和卡性能的用例还没来得及挂上，所以才能通过。
+- 最后一点，我当时看几个性能较优的题解就觉得很奇怪，数组前缀树固然是查询性能最优的，但是根据题目边界条件算出来，前缀树最多有`(300 - 3) * 5000 + 5000 + 26^2 + 26 + 1 = 1490703`个节点，怎么可能`2^20 = 1048576`大小的数组前缀树不超边界的。我当时写之前估了下，大概1500000少一点，然后我看到有设置2^20，想着怎么能过呢？然后自己rand了一个卡边界的用例，果然数组越界了。所以吧，跟风抄之前，先思考一下，不然一块钻坑里了。该用例已经提交官网挂上去了，之后这种数组前缀树就都过不了了。
+
+# **现在说一下基本所有题解会出现的问题**
+
+**1. 暴力解**
+- 无论何种暴力解，理论上都一定会超时或超内存，并且题解但凡非前缀树、非hash的都是暴力解，且一定能构造出超时或超内存用例。
+  (当然撇去映射处理，hash也算是暴力的一种)
+- 示例：
+  见该题解：https://leetcode.cn/problems/palindrome-pairs/solutions/363084/tu-jie-zhua-zhu-hui-wen-chuan-te-dian-dui-dan-ci-j/
+  1. 该解为大多所谓使用hash表的非暴力题解。
+     其实就是用hash表存储所有翻转串，然后再遍历所有单词，再左往右遍历每个字符作为分割点生成左右子串，当左子串为hash表中的单词，查找右子串是否为回文，是则两单词构成回文。同理若右子串在hash表中，则判断左子串是否是回文，是则构成回文。
+  2. 要构造超时用例再简单不过，显然当所有单词等长时，这个方法就会失效，那么就只能每个单词都遍历到末尾然后再单独单词间一个一个构造去判别回文。且因为最多5000个单词，每个单词300长，那么构造极端情况5000个长度均为300的单词，这些单词两端对称相等、中间不等，这个时候只能搜完整个单词，然后再单词拼接去判断是否构成回文。显然必超时
+
+**2. 前缀树**
+- 单纯构造前缀树可能时间、内存会超，尤其是使用链表型前缀树，则基本超时或超内存没跑了。
+  如该解：
+  https://leetcode.cn/problems/palindrome-pairs/solutions/45018/java-trie-yi-yu-li-jie-by-copyreadmachine/
+- 因为题目给出了最多5000个单词，每个单词300长。那么构造极端情况5000个长度均为300的单词：
+  1. 如果这些单词彼此重复度很低，那么构造出来的前缀树深度达到300，树宽会极宽，再加上前缀树含有两个数组，会超出内存限制。
+  2. 如果构造的每个单词两端尽可能同字符、中间不同字符的回文，如"a...abcba...a"，那么每次前缀树都一定会找到叶子结点，此时5000个单词均会遍历到叶子结点，就会超时。这个也是官方解卡前缀树超时或超内存的用例，使得前缀树必遍历到深度300的叶子结点，然后超时
+- 所以最优策略是剪枝前缀树，使得前缀树深度达到150则停下。因为在所有单词两端尽可能相等且对称的情况下，两边对称相等的字符数不超过150，而达到深度150的叶子结点存储所有能到达的单词，非叶子节点则照常存储单个单词的信息。这样时间、空间均能保证不超。
+
+**3. 双前缀树**
+- 这个是我最想吐槽的，构造正反双前缀树不是用来单纯查找用的，而是由正前缀树往反前缀树去找才能发挥出双前缀树的性能。不然只能说是由两个前缀树实现的优化查找，根本没发挥出正反前缀树查找回文串的优势。
+- 如：先构造出正反两前缀树，那么由正前缀树根节点开始遍历，仅当反前缀树有相同节点则同步移动，否则不移动，那么深搜一把就能得出所有能匹配的单词。这才是双前缀树的用法，而不是单纯用来每个单词搜的前后匹配用的，那样显得大材小用了！
+- 另外就是数组前缀树固然是性能最优的，但是也得根据题意构造大小，如前言所述。
+- 这里双前缀树，也可称为前+后缀树；也可称正反前缀树；还可将两前缀树称为正序前缀树、翻转前缀树，其实就是前缀树、后缀树。
+
+**4. 串转hash**
+- 稍微看了下这么实现的题解或者方法，就感觉那些串映射成hash值的方法，可能自己都没搞懂串映射hash的原理，然后就互相抄，甚至连模数、进制都不会取，取得大得离谱。挺无语的。
+- 不过串转hash其实有很多坑的，多去实现就会发现，我遇到和看到的就有：hash太大超数值类型范围而导致高位映射失效、long double保存会出现科学计数法舍弃低位而错误相等、使用`cout << fixed << setprecision(600)`还是会出现范围内高位映射失效的情况、模数或进制数取高于元素个数的质数不当会导致hash重复
+
+---
+
+# **实现**
+
+- 因为代码部分注释比较详细了，上面也对方法作了简单说明，所以详情见代码部分。
+- 其中解2双前缀树，时间最优击败100%；解3hash映射，空间最优击败100%。当然如果有时间的话可以尝试将解2、解3结合起来，即hash映射的双前缀树，那么应该能实现时间、空间双优。
+
+# 1、前缀树
+
+![image.png](https://pic.leetcode.cn/1689585305-zCggpv-image.png)
+
+- 针对普通前缀树的修改就是：限定深度为150，深度为150的叶子使用map存储多个单词信息。
+- 具体实现如下：
+
+* 
+
+```
+// 336. 回文对：简而言之，就是words中的两个单词word1、word2，其对应words中的下标为i、j，只要word1 + word2能形成回文，则将{i, j}存入
+//            结果数组中，试求出所有这样的{i, j}单词对，并返回结果数组。
+//            经过实验，叶子结点最深深度设置多少很重要：
+//              因为单词最长为300，且测试用例会疯狂卡前150字符相同，而导致如若叶子结点设置最深深度为100，则叶子结点可能存储所有单词，
+//              那么每次匹配到叶子结点时，都得查找所有n - 1个单词，来判断是否能两两形成回文串，那么这样一定会超时。将叶子结点深度设置为150时，
+//              则提交通过，未超时。因为我使用单词w的翻转串匹配正序前缀树，要想使得查找时间最大，肯定是设置两边相同中间不同的5000个测试用例，
+//              这样才能使得每次查找前缀相同的单词时消耗最长时间。显然题目测试用例就这么玩的。但是5000个单词要相似，两边对称，中间不同，显然最多
+//              两边对称相等的字符数不超过一半，即150。所以只要深度设置到150或151，就能有效辨别不同单词，同时前缀树还不会因为过大而使得
+//              超出内存限制。
+class Solution {
+public:
+struct trie3{
+    unordered_map<char, trie3*> children;
+    int isEnd; 
+    string word; 
+    trie3(): isEnd(-1), word("") {};
+    ~trie3() {
+        children.erase(children.begin(), children.end());
+    };
+};
+unordered_map<trie3*, vector<pair<int, string>>> leaf; // 叶子结点的单词信息全村处在该leaf中
+void addWord(trie3* node, const string& w, const int& index) {
+    int count = 0; // 当count达到150时，前缀树不再存储
+    for(auto &&ch : w) {
+        if(node->children.find(ch) == node->children.end()) {
+            node->children[ch] = new trie3;
+        }
+        node = node->children[ch];
+        // 单词长度达到150时中断添加，作为叶子结点单独处理
+        if(++count == 150) {
+            node->isEnd = 5005; 
+            leaf[node].emplace_back(index, w); 
+            return;
+        }
+    }
+    node->isEnd = index;
+    node->word = w;
+}
+// 判别两单词 word + rev_w 能否形成回文
+bool bePalindrome(const string& word, const string& w, const string& rev_w) {
+    string rev_word = word;
+    reverse(rev_word.begin(), rev_word.end());
+    if(word + rev_w == w + rev_word) {
+        return true;
+    }
+    return false;
+}
+// 深搜查找从node节点开始的所有单词，并存入words数组中
+void dfsFindAllWords(trie3* node, const int& index, const string& w, const string& rev_w, vector<vector<int>>& result) {
+    for(auto &&[ch, child] : node->children) {
+        // 若当前孩子节点为深度150的叶子结点，则单独处理，跳到下一循环
+        if(child->isEnd == 5005) {
+            for(auto &&[idx, wd] : leaf[child]) {
+                if(bePalindrome(wd, w, rev_w)) {
+                    result.emplace_back(vector<int>{idx, index});
+                }
+            }
+            continue;
+        }
+        // 此时当前孩子节点为非叶子节点和单词末尾节点，且该单词与w形成回文，则加入words数组中
+        if(child->isEnd != -1 && bePalindrome(child->word, w, rev_w)) {
+            result.emplace_back(vector<int>{child->isEnd, index});
+        }
+        dfsFindAllWords(child, index, w, rev_w, result);
+    }
+}
+void matchWord(trie3* node, const int& index, string& w, vector<vector<int>>& result) {
+    string rev_w = w, rev_str; 
+    reverse(rev_w.begin(), rev_w.end()); // 此时w就是翻转串，因此将w翻转回原串
+    // 检查根节点是否包含空串，再比较w是否为回文，若两条件成立，则空串和w组成回文，加入结果数组
+    if(node->isEnd != -1 && w == rev_w) {
+        result.emplace_back(vector<int>{node->isEnd, index});
+        result.emplace_back(vector<int>{index, node->isEnd});
+    }
+    bool flag = true; 
+    int count = 0; 
+    // 前缀树先匹配整个单词w，直至w的最后一个字符
+    for(auto &&ch : w) {
+        // 若找不到则说明匹配回文失败，出现了无法匹配的字符，则终止循环
+        if(node->children.find(ch) == node->children.end()) {
+            flag = false;
+            break;
+        }
+        node = node->children[ch];
+        // 当遍历到长度为150时，单独处理。此时单词w的长度 >= 150，node为叶子结点，可能存储多个前100位相同的前缀且长度 >= 150的单词
+        if(++count == 150) {
+            flag = false;
+            for(auto &&[idx, wd] : leaf[node]) {
+                if(idx != index && bePalindrome(wd, w, rev_w)) {
+                    result.emplace_back(vector<int>{idx, index});
+                }
+            }
+            break;
+        }
+        // 若当前孩子节点为单词末尾节点，且该单词下标不等于index，则判别该单词能否和w形成回文串
+        if(node->isEnd != -1 && node->isEnd != index && bePalindrome(node->word, w, rev_w)) {
+            result.emplace_back(vector<int>{node->isEnd, index});
+        }
+    }
+    // 此时匹配完了w的所有字符，则继续深搜匹配直至叶子结点，找出长度长于w的单词
+    if(flag) {
+        dfsFindAllWords(node, index, w, rev_w, result);
+    }
+}
+vector<vector<int>> palindromePairs(vector<string>& words) {
+    vector<vector<int>> result;
+    int n = words.size(); 
+    trie3* root = new trie3; // 标识正序前缀树
+    // 遍历所有单词，将单词加入正序前缀树，包括空串也加入，空串在前缀树根节点保留
+    for(int i = 0; i < n; ++i) {
+        addWord(root, words[i], i);
+    }
+    string word1 = ""; // 记录第一个单词
+    // 查找正序前缀树
+    for(int i = 0; i < n; ++i) {
+        if(words[i] == "") continue;
+        word1 = words[i];
+        reverse(word1.begin(), word1.end());
+        // 查找word2 + word1，由word1的翻转串去查找正序前缀树；直至查到叶子结点为止
+        matchWord(root, i, word1, result);
+    }
+    return result;
+}
+};
+```
+
+# 2、双前缀树 (各子方法时间基本都击败98%+)
+
+**一、生成正反前缀树，然后由正前缀树匹配反前缀树，找出所有回文**
+- 具体实现思路见上述第3点已将，这里复制过来：
+  先构造出正反两前缀树，那么由正前缀树根节点开始遍历，仅当反前缀树有相同节点则同步移动，否则不移动，那么深搜一把就能得出所有能匹配的单词。这才是双前缀树的用法，而不是单纯用来每个单词搜的前后匹配用的，那样显得大材小用了！
+- 该解时间性能极优，但是我用链式前缀树实现以后，时间反而性能下降，甚至unordered_ma＊＊＊超内存，改成map才能通过，且大多情况下unordered_map时间效率低于map，即使提前设置了桶数，这是不合理的。目前反馈给官方了，应该是解题器有问题。这肯定是理论性能极优的解。结果leetcode给出的性能就很不合理。这都比单纯遍历所有词去正反前缀树查找的性能还差，怎么可能。
+- 1、链式前缀树，具体实现如下：
+  ![image.png](https://pic.leetcode.cn/1689757741-zSACTB-image.png)
+
+* 
+
+```
+vector<string> w5 = {};
+unordered_set<int> lens;
+vector<vector<int>> result5 = {};
+// 实现数组前缀树
+struct  Trie5 {
+    int isEnd; // 标志是否为单词终止节点，是则值大于-1，且 isEnd等于该单词对应words中的下标。否则标识到当前字符为止的子串长度的负数
+    unordered_map<char, Trie5*> children; // 用于保留该前缀树的所有孩子节点信息；若size为空则为叶子结点
+    Trie5() : isEnd(-1) {};
+    ~Trie5() {
+        children.erase(children.begin(), children.end());
+    }
+};
+unordered_map<Trie5*, vector<int>> wordsIdx;
+// 向两前缀树添加单词，并向沿路节点添加该单词在words中的下标i，最后添加终止标志
+void addWord(Trie5* trie, Trie5* rev_trie, const int& id, const string& word) {
+    int n = word.size(); // 存储英文字母映射成的下标
+    char ch;
+    for(int i = 0; i < n; ++i) {
+        // 添加到正序前缀树
+        ch = word[i];
+        if(trie->children.find(ch) == trie->children.end()) {
+            trie->children[ch] = new Trie5;
+        }
+        trie = trie->children[ch];
+
+        // 添加到翻转前缀树
+        ch = word[n - 1 - i];
+        if(rev_trie->children.find(ch) == rev_trie->children.end()) {
+            rev_trie->children[ch] = new Trie5;
+        }
+        rev_trie = rev_trie->children[ch];
+
+        // 此时存在该长度的单词，因此保留经过该节点的单词下标
+        if(lens.find(i) != lens.end()) {
+            wordsIdx[trie].emplace_back(id);
+            wordsIdx[rev_trie].emplace_back(id);
+        }
+    }
+    trie->isEnd = rev_trie->isEnd = id;
+}
+// 判别是否为回文串
+bool isPalindrome(const string& word, int i, int j) {
+    while(i < j) {
+        if(word[i++] != word[j--]) return false;
+    }
+    return true;
+}
+// 对比两前缀树，找出能形成回文的单词对。从根节点开始，其中保持两前缀树节点同步移动
+void dfsFindAllPalindromePair(Trie5* trie, Trie5* rev_trie) {
+    int idx = trie->isEnd;
+    // 若当前trie节点为单词的末尾终止字符，则在另一个树中查找经过该节点的所有单词，其剩余子串的能否形成前缀树
+    if(idx != -1) {
+        // 查找另一前缀树对应节点所经过的所有单词
+        for(auto &&j : wordsIdx[rev_trie]) {
+            // 与trie当前节点单词不为同一单词
+            if(j != idx) {
+                // 此时rev翻转串剩余字符构成回文，则将 {trie, j}单词对加入结果集。这个包括了正好为trie翻转串的情况
+                if(isPalindrome(w5[j], 0, w5[j].size() - w5[idx].size() - 1)) {
+                    result5.emplace_back(vector<int>{idx, j});
+                }
+            }
+        }
+    }
+    idx = rev_trie->isEnd;
+    // 若当前rev_trie节点为单词的末尾终止字符，则在另一个树中查找长度超过该节点的所有单词，其剩余子串的能否形成前缀树
+    if(idx != -1) {
+        // 查找另一前缀树对应节点所经过的所有单词
+        for(auto &&i : wordsIdx[trie]) {
+            // 正序前缀树中长度长于当前rev_trie节点的单词。该条件就已经同时筛去了不与trie或rev_trie为同一单词这两点
+            if(w5[i].size() > w5[idx].size()) {
+                // 此时rev翻转串剩余字符构成回文，则将 {trie, j}单词对加入结果集。这个包括了正好为trie翻转串的情况
+                if(isPalindrome(w5[i], w5[idx].size(), w5[i].size() - 1)) {
+                    result5.emplace_back(vector<int>{i, idx});
+                }
+            }
+        }
+    }
+    // 从正序前缀树找翻转前缀树。若正序前缀树遍历完了，那么trie此时一定为叶子结点也为单词末尾字符，无论此时翻转前缀树是否遍历到叶子结点，
+    // 其rev_trie后是否还有子节点，在上面第一个if就已经处理和判别了rev_trie剩余子串是否为回文这点，并加入了结果数组，因此不需重复考虑。
+    for(auto &&[ch, child] : trie->children) {
+        // 只有两个数同时存在相同节点才能往下找
+        if(rev_trie->children.find(ch) != rev_trie->children.end()) {
+            dfsFindAllPalindromePair(child, rev_trie->children[ch]);
+        }
+    }
+    delete trie; delete rev_trie;
+}
+vector<vector<int>> palindromePairs(vector<string>& words) {
+    int n = words.size(), null_idx = -1; // words大小、空串下标
+    w5 = words;
+    // 添加所有单词的长
+    for(auto &&word : words) {
+        lens.emplace(word.size() - 1);
+    }
+    vector<int> self_rev = {}; // 存储所有自回文串
+    Trie5* trie = new Trie5;
+    Trie5* rev_trie = new Trie5;
+    // 遍历所有单词生成正序前缀树、翻转前缀树，并判断是否为自回文串
+    for(int i = 0; i < n; ++i) {
+        // 判断是否为自回文，放在前面好不让空串加入前缀树
+        if(isPalindrome(words[i], 0, words[i].size() - 1)) {
+            if(words[i] == "") {
+                null_idx = i;
+                continue;
+            }
+            self_rev.emplace_back(i);
+        }
+        addWord(trie, rev_trie, i, words[i]);
+    }
+    result5 = {};
+    // 若存在空串，则先与所有自回文拼成单词对
+    if(null_idx != -1) {
+        for(auto && j : self_rev) {
+            result5.emplace_back(vector<int>{null_idx, j});
+            result5.emplace_back(vector<int>{j, null_idx});
+        }
+    }
+    // 遍历两个前缀树找出所有能拼接成回文串的单词对，屏蔽掉
+    dfsFindAllPalindromePair(trie, rev_trie);
+    return result5;
+}
+```
+
+- 2、数组前缀树实现
+- 因为leetcode不允许定义多个大数组，所以没法构造nodes, rev_nodes, kids均为1500000大小的数组，所以无法完全发挥数组前缀树O(1)查找的性能优势，只能将nodes, rev_nodes用unordered_map存储。性能下滑很多
+- 具体实现如下：
+  ![image.png](https://pic.leetcode.cn/1689858540-rvrDRS-image.png)
+
+* 
+
+```
+struct Tree {
+    int index, childs[26];
+} rever[1500000], order[1500000];
+int kids[1500000][27]; // 第一位存储孩子个数
+unordered_map<int, vector<int>> nodes, rev_nodes;
+
+class Solution {
+private:
+    unordered_set<int> lens;
+    vector<vector<int>> result;
+    int reverCnt = 0, orderCnt = 0;
+public:
+    void insert(string &word, int index) {
+        int p1 = 0, p2 = 0, ch = 0;
+        int n = word.size();
+        for(int i = 0; i < n; ++i) {
+            ch = word[i] - 'a';
+            if(!order[p1].childs[ch]) {
+                order[p1].childs[ch] = ++orderCnt;
+                kids[p1][++kids[p1][0]] = ch;
+            }
+            p1 = order[p1].childs[ch];
+
+            ch = word[n - 1 - i] - 'a';
+            if(!rever[p2].childs[ch]) {
+                rever[p2].childs[ch] = ++reverCnt;
+            }
+            p2 = rever[p2].childs[ch];
+
+            // 若当前i为words中某个单词长度 - 1，则当前节点存储经过哪些单词
+            if(lens.find(i) != lens.end()) {
+                nodes[p1].emplace_back(index);
+                rev_nodes[p2].emplace_back(index);
+            }
+        }
+        order[p1].index = rever[p2].index = index;
+    }
+
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+
+    void dfsFindAllPalindromePair(const int& node1, const int& node2, const vector<string>& words) {
+        int idx = order[node1].index, len = 0;
+        // 若当前trie节点为单词的末尾终止字符，则在另一个树中查找经过该节点的所有单词，其剩余子串的能否形成前缀树
+        if(idx) {
+            len = words[idx - 1].size() + 1;
+            // 查找另一前缀树对应节点所经过的所有单词
+            for(auto &&j : rev_nodes[node2]) {
+                // 与trie当前节点单词不为同一单词
+                if(j != idx) {
+                    // 此时rev翻转串剩余字符构成回文，则将 {trie, j}单词对加入结果集。这个包括了正好为trie翻转串的情况
+                    if(isPalindrome(words[j - 1], 0, words[j - 1].size() - len)) {
+                        result.emplace_back(vector<int>{idx - 1, j - 1});
+                    }
+                }
+            }
+        }
+        idx = rever[node2].index;
+        // 若当前rev_trie节点为单词的末尾终止字符，则在另一个树中查找长度超过该节点的所有单词，其剩余子串的能否形成前缀树
+        if(idx) {
+            len = words[idx - 1].size();
+            // 查找另一前缀树对应节点所经过的所有单词
+            for(auto &&i : nodes[node1]) {
+                // 正序前缀树中长度长于当前rev_trie节点的单词。该条件就已经同时筛去了不与trie或rev_trie为同一单词这两点
+                if(words[i - 1].size() > len) {
+                    // 此时rev翻转串剩余字符构成回文，则将 {trie, j}单词对加入结果集。
+                    if(isPalindrome(words[i - 1], len, words[i - 1].size() - 1)) {
+                        result.emplace_back(vector<int>{i - 1, idx - 1});
+                    }
+                }
+            }
+        }
+        // 从正序前缀树找翻转前缀树。若正序前缀树遍历完了，那么trie此时一定为叶子结点也为单词末尾字符，无论此时翻转前缀树是否遍历到叶子结点，
+        // 其rev_trie后是否还有子节点，在上面第一个if就已经处理和判别了rev_trie剩余子串是否为回文这点，并加入了结果数组，因此不需重复考虑。
+        for(int i = 1; i <= kids[node1][0]; ++i) {
+            // 只有两个数同时存在相同节点才能往下找
+            if(rever[node2].childs[kids[node1][i]]) {
+                dfsFindAllPalindromePair(order[node1].childs[kids[node1][i]], rever[node2].childs[kids[node1][i]], words);
+            }
+        }
+    }
+
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        int n = words.size(), null_idx = -1;
+
+        for(auto &&word : words) {
+            lens.emplace(word.size() - 1);
+        }
+        vector<int> self_rev = {}; // 存储所有自回文串
+        for(int i = 0; i < n; ++i) {
+            // 判断是否为自回文，放在前面好不让空串加入前缀树
+            if(isPalindrome(words[i], 0, words[i].size() - 1)) {
+                if(words[i] == "") {
+                    null_idx = i;
+                    continue;
+                }
+                self_rev.emplace_back(i);
+            }
+            insert(words[i], i + 1);
+        }
+        // 若存在空串，则先与所有自回文拼成单词对
+        if(null_idx != -1) {
+            for(auto && j : self_rev) {
+                result.emplace_back(vector<int>{null_idx, j});
+                result.emplace_back(vector<int>{j, null_idx});
+            }
+        }
+        dfsFindAllPalindromePair(0, 0, words);
+        memset(rever, 0, (reverCnt + 1)*sizeof(Tree));
+        memset(order, 0, (orderCnt + 1)*sizeof(Tree));
+        memset(kids, 0, (orderCnt + 1)*sizeof(kids[0]));
+        nodes.erase(nodes.begin(), nodes.end());
+        rev_nodes.erase(rev_nodes.begin(), rev_nodes.end());
+        return result;
+    }
+};
+```
+
+**二、 插入单词到前缀树的同时查找可匹配回文的单词**
+- 再优化一下，其实可以在创建前缀树的同时进行遍历，那么在前缀树生成的一瞬，结果也计算出来了，都不用在重新遍历单词查找。
+- 这个应该也是理论性能最优的解，但是却只击败了96%，可能是sort排序了一把影响的，但是words数组sort一把的耗时应该比遍历单词上正反前缀树搜两把时间消耗小得多吧。结果时间性能却劣于次解，有些没想通。
+- 这是理应最优的解。
+- 1、数组前缀树实现如下：
+  ![image.png](https://pic.leetcode.cn/1695745617-nYltLU-image.png)
+  ![image.png](https://pic.leetcode.cn/1695745017-ARocfO-image.png)
+
+* 
+
+```
+int init_ = []() {
+    cin.tie(nullptr)->sync_with_stdio(false);
+    return 0;
+}();
+struct Tree {
+    int index, childs[26];
+} rever[1500000], order[1500000];
+
+class Solution {
+private:
+    vector<vector<int>> ret = {};
+    int reverCnt = 0, orderCnt = 0;
+public:
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+
+    void insert(const string &word, const int& index) {
+        bool flag1 = true, flag2 = true;
+        // 正前缀树节点、反前缀树节点，反前缀树中与正前缀树匹配的节点、正前缀树中与反前缀树匹配的节点，前面字符、后面字符
+        int p1 = 0, p2 = 0, find1 = 0, find2 = 0, ch1 = 0, ch2 = 0;
+        int n = word.size();
+        for(int i = 0; i < n; ++i) {
+            if(flag1 && rever[find1].index && isPalindrome(word, i, n - 1)) {
+                ret.emplace_back(vector<int>{index - 1, rever[find1].index - 1});
+            }
+            if(flag2 && order[find2].index && isPalindrome(word, 0, n - 1 - i)) {
+                ret.emplace_back(vector<int>{order[find2].index - 1, index - 1});
+            }
+
+            ch1 = word[i] - 'a', ch2 = word[n - 1 - i] - 'a';
+
+            if(flag1) {
+                if(rever[find1].childs[ch1]) {
+                    find1 = rever[find1].childs[ch1];
+                } else {
+                    flag1 = false;
+                }
+            }
+            if(flag2) {
+                if(order[find2].childs[ch2]) {
+                    find2 = order[find2].childs[ch2];
+                } else {
+                    flag2 = false;
+                }
+            }
+
+            if(!order[p1].childs[ch1]) {
+                order[p1].childs[ch1] = ++orderCnt;
+            }
+            p1 = order[p1].childs[ch1];
+
+            if(!rever[p2].childs[ch2]) {
+                rever[p2].childs[ch2] = ++reverCnt;
+            }
+            p2 = rever[p2].childs[ch2];
+        }
+        if(flag1 && rever[find1].index && rever[find1].index != index) {
+            ret.emplace_back(vector<int>{rever[find1].index - 1, index - 1});
+            ret.emplace_back(vector<int>{index - 1, rever[find1].index - 1});
+        }
+        order[p1].index = index;
+        rever[p2].index = index;
+    }
+
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        int n = words.size();
+        vector<pair<string, int>> wordIdx(n); // 存储所有单词和对应下标
+        for(int i = 0; i < n; ++i) {
+            wordIdx[i] = {words[i], i};
+        }
+        // 按单词长度升序
+        sort(wordIdx.begin(), wordIdx.end(), [](const pair<string, int>& a, const pair<string, int>& b) {
+            return a.first.size() < b.first.size();
+        });
+
+        // 单词由短到长加入双前缀树
+        for(int i = 0; i < n; ++i) {
+            insert(wordIdx[i].first, wordIdx[i].second + 1);
+        }
+        memset(rever, 0, (reverCnt + 1)*sizeof(Tree));
+        memset(order, 0, (orderCnt + 1)*sizeof(Tree));
+        return ret;
+    }
+};
+```
+
+- 2、将数组前缀树改成纯数组实现后击败100
+- 代码如下：
+  ![image.png](https://pic.leetcode.cn/1689857308-FnskiE-image.png)
+  ![image.png](https://pic.leetcode.cn/1695745303-ysFphQ-image.png)
+
+* 
+
+```
+int children[1500000][26], r_children[1500000][26], isEnd[1500000], r_isEnd[1500000];
+class Solution {
+private:
+    vector<vector<int>> ret = {};
+    int reverCnt = 0, orderCnt = 0;
+public:
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+
+    void insert(const string &word, const int& index) {
+        bool flag1 = true, flag2 = true;
+        // 正前缀树节点、反前缀树节点，反前缀树中与正前缀树匹配的节点、正前缀树中与反前缀树匹配的节点，前面字符、后面字符
+        int p1 = 0, p2 = 0, find1 = 0, find2 = 0, ch1 = 0, ch2 = 0;
+        int n = word.size();
+        for(int i = 0; i < n; ++i) {
+            if(flag1 && r_isEnd[find1] && isPalindrome(word, i, n - 1)) {
+                ret.emplace_back(vector<int>{index - 1, r_isEnd[find1] - 1});
+            }
+            if(flag2 && isEnd[find2] && isPalindrome(word, 0, n - 1 - i)) {
+                ret.emplace_back(vector<int>{isEnd[find2] - 1, index - 1});
+            }
+
+            ch1 = word[i] - 'a', ch2 = word[n - 1 - i] - 'a';
+
+            if(flag1) {
+                if(r_children[find1][ch1]) {
+                    find1 = r_children[find1][ch1];
+                } else {
+                    flag1 = false;
+                }
+            }
+            if(flag2) {
+                if(children[find2][ch2]) {
+                    find2 = children[find2][ch2];
+                } else {
+                    flag2 = false;
+                }
+            }
+
+            if(!children[p1][ch1]) {
+                children[p1][ch1] = ++orderCnt;
+            }
+            p1 = children[p1][ch1];
+
+            if(!r_children[p2][ch2]) {
+                r_children[p2][ch2] = ++reverCnt;
+            }
+            p2 = r_children[p2][ch2];
+        }
+        if(flag1 && r_isEnd[find1] && r_isEnd[find1] != index) {
+            ret.emplace_back(vector<int>{r_isEnd[find1] - 1, index - 1});
+            ret.emplace_back(vector<int>{index - 1, r_isEnd[find1] - 1});
+        }
+        isEnd[p1] = index;
+        r_isEnd[p2] = index;
+    }
+
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        int n = words.size();
+        vector<pair<string, int>> wordIdx(n); // 存储所有单词和对应下标
+        for(int i = 0; i < n; ++i) {
+            wordIdx[i] = {words[i], i};
+        }
+        // 按单词长度升序
+        sort(wordIdx.begin(), wordIdx.end(), [](const pair<string, int>& a, const pair<string, int>& b) {
+            return a.first.size() < b.first.size();
+        });
+
+        // 单词由短到长加入双前缀树
+        for(int i = 0; i < n; ++i) {
+            insert(wordIdx[i].first, wordIdx[i].second + 1);
+        }
+        memset(children, 0, (orderCnt + 1)*sizeof(children[0]));
+        memset(r_children, 0, (reverCnt + 1)*sizeof(r_children[0]));
+        memset(isEnd, 0, (orderCnt + 1)*sizeof(isEnd[0]));
+        memset(r_isEnd, 0, (reverCnt + 1)*sizeof(r_isEnd[0]));
+        return ret;
+    }
+};
+```
+
+- 3、链式前缀树实现如下：
+- 一样unordered_map结构一提交就报错，改成map就过了。但我还是放unordered_map版本吧，就只有一处定义不一样。官方已经确认回复了unordered的处理确实有问题，emmmmmm
+  ![image.png](https://pic.leetcode.cn/1689756244-cVxIOH-image.png)
+
+* 
+
+```
+class Solution {
+public:
+    vector<vector<int>> result;
+    struct  Trie5 {
+        int isEnd; // 标志是否为单词终止节点，是则值大于-1，且 isEnd等于该单词对应words中的下标。否则标识到当前字符为止的子串长度的负数
+        unordered_map<char, Trie5*> children; // 用于保留该前缀树的所有孩子节点信息；若size为空则为叶子结点
+        Trie5() : isEnd(-1) {};
+    };
+    // 判别是否为回文串
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+
+    // 向两前缀树添加单词，并向沿路节点添加该单词在words中的下标i，最后添加终止标志
+    void addWord(Trie5* trie, Trie5* rev_trie, const int& id, const string& word, const vector<string>& words) {
+        int n = word.size(); // 存储英文字母映射成的下标
+        char ch1, ch2;
+        bool flag1 = true, flag2 = true; // 用于记录当前trie与翻转树的前缀是否匹配、rev_trie与正序树的前缀是否匹配
+        Trie5 *t_find = rev_trie, *rt_find = trie; // 在添加单词的同时查找其正反前缀匹配情况
+        // 循环过程，一遍添加单词字符到前缀树，一边查找前缀、后缀匹配能构成回文的单词
+        for(int i = 0; i < n; ++i) {
+            // 此时上次匹配字符刷新t_find成功，且t_find节点处形成单词，且t_find对应单词的后i个字符和word的前i个字符匹配。则判断
+            // word + t_find 是否构成回文。只需判断word[t_find.size, n - 1]是否构成回文即可。这也包括了空串的处理，因为空串在根节点处
+            if(flag1 && t_find->isEnd != -1 && isPalindrome(word, i, n - 1)) {
+                result.emplace_back(vector<int>{id, t_find->isEnd});
+            }
+            // 此时上次匹配字符刷新rt_find成功，rt_find节点处形成单词，且rt_find对应单词的前i个字符和word的后i个字符匹配。则判断
+            // rt_find + word 是否构成回文。只需判断word[0, n-1-rt_find.size]是否构成回文即可。这也包括了空串的处理，因为空串在根节点处
+            if(flag2 && rt_find->isEnd != -1 && isPalindrome(word, 0, n - 1 - i)) {
+                result.emplace_back(vector<int>{rt_find->isEnd, id});
+            }
+
+            ch1 = word[i], ch2 = word[n - 1 - i];
+
+            // 注：因为能配对回文的一定是之前已添加的单词，因此为了减少在word自回文情况下，t_find 和 rt_find 能不断找到翻转前缀树中刚新建的
+            //    节点而浪费时间，该部分放在添加单词到正序、翻转前缀树的操作之前。
+            // 此时之前的trie前缀匹配，则继续在翻转前缀树中查找
+            if(flag1) {
+                // 若找到下一个匹配的前缀，则节点继续往下找。否则标记前缀不匹配
+                if(t_find->children.find(ch1) != t_find->children.end()) {
+                    t_find = t_find->children[ch1];
+                } else {
+                    flag1 = false;
+                }
+            }
+            // 此时之前的rev_trie前缀匹配，则继续在正序前缀树中查找
+            if(flag2) {
+                // 若找到下一个匹配的前缀，则节点继续往下找。否则标记前缀不匹配
+                if(rt_find->children.find(ch2) != rt_find->children.end()) {
+                    rt_find = rt_find->children[ch2];
+                } else {
+                    flag2 = false;
+                }
+            }
+
+            // 添加到正序前缀树
+            if(trie->children.find(ch1) == trie->children.end()) {
+                trie->children[ch1] = new Trie5;
+            }
+            trie = trie->children[ch1];
+
+            // 添加到翻转前缀树
+            if(rev_trie->children.find(ch2) == rev_trie->children.end()) {
+                rev_trie->children[ch2] = new Trie5;
+            }
+            rev_trie = rev_trie->children[ch2];
+        }
+        // 此时上次匹配字符刷新t_find成功,且t_find节点处形成单词，且t_find与word等长。那么 t_find 恰好为 word 的翻转。当 word 和 t_find
+        // 不为同一单词，则 rt_find + word 和  rt_find + word 构成回文即可。此时 rt_find 和 t_find 为同一单词，均为为word的翻转
+        if(flag1 && t_find->isEnd != -1 && t_find->isEnd != id) {
+            result.emplace_back(vector<int>{id, t_find->isEnd});
+            result.emplace_back(vector<int>{t_find->isEnd, id});
+        }
+        trie->isEnd = rev_trie->isEnd = id;
+    }
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        int n = words.size(); // words大小、空串下标
+        vector<pair<string, int>> wordIdxs;
+        for(int i = 0; i < n; ++i) {
+            wordIdxs.emplace_back(words[i], i);
+        }
+        // words排序一把，按长度由短到长排序
+        sort(wordIdxs.begin(), wordIdxs.end(), [](const pair<string, int>& a, const pair<string, int>& b) {
+            return a.first.size() < b.first.size();
+        });
+        Trie5* trie = new Trie5;
+        Trie5* rev_trie = new Trie5;
+        // 遍历所有单词生成正序前缀树、翻转前缀树，并判断是否为自回文串
+        for(int i = 0; i < n; ++i) {
+            addWord(trie, rev_trie, wordIdxs[i].second, wordIdxs[i].first, words);
+        }
+        return result;
+    }
+};
+```
+
+**三、次解：**
+- 当然双前缀树，即使只是单纯发挥它的单词匹配性能，时间也已经能达到击败99+%~100%了。
+- 固然双前缀树匹配才是最优解，也最能发挥双前缀树性能，但是写不出来的话，单纯遍历每个单词，然后上双前缀树去找也能达到最优性能。
+- 1、单纯前后缀树查找具体代码实现如下：
+  ![image.png](https://pic.leetcode.cn/1689900797-KAYHEt-image.png)
+  ![image.png](https://pic.leetcode.cn/1695745372-sukXDa-image.png)
+  ![image.png](https://pic.leetcode.cn/1695745954-XsmzQz-image.png)
+
+* 
+
+```
+struct Tree {
+    int index, childs[26];
+} rever[1500000], order[1500000];
+
+class Solution {
+private:
+    int reverCnt = 0, orderCnt = 0;
+public:
+    void insert(const string& word, const int& index) {
+        int p1 = 0, p2 = 0, ch = 0;
+        int n = word.size();    
+        for(int i = 0; i < n; ++i) {
+            ch = word[i] - 'a';
+            if(!order[p1].childs[ch]) {
+                order[p1].childs[ch] = ++orderCnt;
+            }
+            p1 = order[p1].childs[ch];
+
+            ch = word[n - 1 - i] - 'a';
+            if(!rever[p2].childs[ch]) {
+                rever[p2].childs[ch] = ++reverCnt;
+            }
+            p2 = rever[p2].childs[ch];
+        }
+        order[p1].index = rever[p2].index = index;
+    }
+
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+
+    void searchRever(const string& word, const int& index, vector<vector<int>>& ret) {
+        int p = 0;
+        for(int i = 0; i < word.size(); ++i) {
+            int j = word[i] - 'a';
+            if(rever[p].index && isPalindrome(word, i, word.size() - 1)) {
+                ret.push_back({index - 1, rever[p].index - 1});
+            }
+            if(!rever[p].childs[j]) {
+                return;
+            }
+            p = rever[p].childs[j];
+        }
+        if(rever[p].index && rever[p].index != index) {
+            ret.push_back({index - 1, rever[p].index - 1});
+        }
+    }
+
+    void searchOrder(const string& word, const int& index, vector<vector<int>>& ret) {
+        int p = 0;
+        for(int i = word.size() - 1; i >= 0; --i) {
+            int j = word[i] - 'a';
+            if(order[p].index && isPalindrome(word, 0, i)) {
+                ret.push_back({order[p].index - 1, index - 1});
+            }
+            if(!order[p].childs[j]) {
+                return;
+            }
+            p = order[p].childs[j];
+        }
+    }
+
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        for(int i = 0; i < words.size(); ++i) {
+            insert(words[i], i + 1);
+        }
+        vector<vector<int>> ret;
+        for(int i = 0; i < words.size(); ++i) {
+            searchRever(words[i], i + 1, ret);
+            searchOrder(words[i], i + 1, ret);
+        }
+        memset(rever, 0, (reverCnt + 1)*sizeof(Tree));
+        memset(order, 0, (orderCnt + 1)*sizeof(Tree)); 
+        return ret;
+    }
+};
+```
+
+- 2、还可以把查找函数合并起来实现，虽然性能没啥变化就是了。
+- 具体实现如下：
+  ![image.png](https://pic.leetcode.cn/1689858767-NyxwkM-image.png)
+
+* 
+
+```
+struct Tree {
+    int index, childs[26];
+} rever[1500000], order[1500000];
+
+class Solution {
+private:
+    vector<vector<int>> ret;
+    int reverCnt = 0, orderCnt = 0;
+public:
+    void insert(const string& word, const int& index) {
+        int p1 = 0, p2 = 0, ch = 0, n = word.size();
+        for(int i = 0; i < n; ++i) {
+            ch = word[i] - 'a';
+            if(!order[p1].childs[ch]) {
+                order[p1].childs[ch] = ++orderCnt;
+            }
+            p1 = order[p1].childs[ch];
+
+            ch = word[n - 1 - i] - 'a';
+            if(!rever[p2].childs[ch]) {
+                rever[p2].childs[ch] = ++reverCnt;
+            }
+            p2 = rever[p2].childs[ch];
+        }
+        order[p1].index = index;
+        rever[p2].index = index;
+    }
+
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+    
+    void search(const string& word, const int& index) {
+        bool flag1 = true, flag2 = true;
+        int p1 = 0, p2 = 0, ch = 0, n = word.size();
+        for(int i = 0; i < n; ++i) {
+            ch = word[i] - 'a';
+            // 与后缀树匹配
+            if(flag2) {
+                if(rever[p2].index && isPalindrome(word, i, word.size() - 1)) {
+                    ret.push_back({index - 1, rever[p2].index - 1});
+                }
+                if(!rever[p2].childs[ch]) {
+                    flag2 = false;
+                } else {
+                    p2 = rever[p2].childs[ch];
+                }
+            }
+
+            ch = word[n - 1 - i] - 'a';
+            // 与前缀树匹配
+            if(flag1) {
+                if(order[p1].index && isPalindrome(word, 0, n - 1 - i)) {
+                    ret.push_back({order[p1].index - 1, index - 1});
+                }
+                if(!order[p1].childs[ch]) {
+                    flag1 = false;
+                } else {
+                    p1 = order[p1].childs[ch];
+                }
+            }
+            if(!flag1 && !flag2) return;
+        }
+        if(flag2 && rever[p2].index && rever[p2].index != index) {
+            ret.push_back({index - 1, rever[p2].index - 1});
+        }
+    }
+
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        for(int i = 0; i < words.size(); ++i) {
+            insert(words[i], i + 1);
+        }
+        for(int i = 0; i < words.size(); ++i) {
+            search(words[i], i + 1);
+        }
+        memset(rever, 0, (reverCnt + 1)*sizeof(Tree)); reverCnt = 0;
+        memset(order, 0, (orderCnt + 1)*sizeof(Tree)); orderCnt = 0;
+        return ret;
+    }
+};
+```
+
+- 3、但是如果再把数组前缀树直接改为全局数组实现，那么也能达到时间击败100%的最优性能。
+- 代码如下：
+  ![image.png](https://pic.leetcode.cn/1689858865-rVgVWq-image.png)
+
+* 
+
+```
+// 1490704才是数组至少设置的大小边界值
+int children[1490705][26], r_children[1490705][26], isEnd[1490705], r_isEnd[1490705];
+class Solution {
+private:
+    vector<vector<int>> ret;
+    int reverCnt = 0, orderCnt = 0;
+public:
+    void insert(const string& word, const int& index) {
+        int p1 = 0, p2 = 0, ch = 0;
+        int n = word.size();
+        for(int i = 0; i < n; ++i) {
+            ch = word[i] - 'a';
+            if(!children[p1][ch]) {
+                children[p1][ch] = ++orderCnt;
+            }
+            p1 = children[p1][ch];
+
+            ch = word[n - 1 - i] - 'a';
+            if(!r_children[p2][ch]) {
+                r_children[p2][ch] = ++reverCnt;
+            }
+            p2 = r_children[p2][ch];
+        }
+        isEnd[p1] = index;
+        r_isEnd[p2] = index;
+    }
+
+    bool isPalindrome(const string& word, int i, int j) {
+        while(i < j) {
+            if(word[i++] != word[j--]) return false;
+        }
+        return true;
+    }
+
+    void search(const string& word, const int& index) {
+        bool flag1 = true, flag2 = true;
+        int p1 = 0, p2 = 0, ch = 0, n = word.size();
+        for(int i = 0; i < n; ++i) {
+            ch = word[i] - 'a';
+            // 与后缀树匹配
+            if(flag2) {
+                if(r_isEnd[p2] && isPalindrome(word, i, word.size() - 1)) {
+                    ret.push_back({index - 1, r_isEnd[p2] - 1});
+                }
+                if(!r_children[p2][ch]) {
+                    flag2 = false;
+                } else {
+                    p2 = r_children[p2][ch];
+                }
+            }
+
+            ch = word[n - 1 - i] - 'a';
+            // 与前缀树匹配
+            if(flag1) {
+                if(isEnd[p1] && isPalindrome(word, 0, n - 1 - i)) {
+                    ret.push_back({isEnd[p1] - 1, index - 1});
+                }
+                if(!children[p1][ch]) {
+                    flag1 = false;
+                } else {
+                    p1 = children[p1][ch];
+                }
+            }
+            if(!flag1 && !flag2) return;
+        }
+        if(flag2 && r_isEnd[p2] && r_isEnd[p2] != index) {
+            ret.push_back({index - 1, r_isEnd[p2] - 1});
+        }
+    }
+
+    vector<vector<int>> palindromePairs(vector<string>& words) {
+        for(int i = 0; i < words.size(); ++i) {
+            insert(words[i], i + 1);
+        }
+        for(int i = 0; i < words.size(); ++i) {
+            search(words[i], i + 1);
+        }
+        memset(children, 0, (orderCnt + 1)*sizeof(children[0]));
+        memset(r_children, 0, (reverCnt + 1)*sizeof(r_children[0]));
+        memset(isEnd, 0, (orderCnt + 1)*sizeof(isEnd[0]));
+        memset(r_isEnd, 0, (reverCnt + 1)*sizeof(r_isEnd[0]));
+        return ret;
+    }
+};
+```
+
+# 3、串转hash
+
+![image.png](https://pic.leetcode.cn/1689585738-STYmme-image.png)
+
+- 该解法显然空间最优，击败100%
+- 因为一共26个英文字母，所以相当于共26个元素，那么进制数取26即可。
+- 特别注意：
+  因为一共26个字母，所以设置为26进制。但如果设置为高于26的质数，则很容易报错，即使通过了其实也算是运气，该质数可能是一个一个试出来。
+  因为进制超过26个元素个数，会出现错位情况，只要错位达到一定量级，就会使得hash相重，进而引发错误。如果实在要设置质数为进制数，建议设置稍大质数。质数设置不好导致错误的情况的例子：
+  例如进制数取29时
+  `"bbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaabbaaaaaaaaaaaaaaa" `
+  和 `"bbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaabbbbaaaaa"`，就会出错。
+- 又因为`unsigned long long`最大值开根号就是4294967295。如果模数大于它会导致进位相乘大于ULL最高位64位限制，使得高位失效，导致的hash错误相等。所以这里取和4294967295位数相同的常用质数1000000007.
+- 具体实现见代码部分
+
+* 
+
+```
+typedef unsigned long long ULL;
+const unsigned long long mod3 = 1000000007; // 大质数作为模数
+vector<vector<int>> palindromePairs(vector<string>& words) {
+    int n = words.size();
+    ULL pows[301] = {1}; // 因为单词最多长度为301，因此幂最高为300
+    // 得到300位每一位的大小
+    for(int i = 1; i < 301; i++) {
+        pows[i] = pows[i - 1] * 26 % mod3;
+    }
+
+    ULL hash[n], rev_hash[n]; // 存储n个单词的hash值、n个单词翻转串的hash值。hash值是从串的右往左升位计算，和n进制数值的计算原理相同。
+    memset(hash, 0, sizeof hash), memset(rev_hash, 0, sizeof rev_hash);
+    int lens[n]; // 存储n个单词的长度
+    // 遍历所有单词，将单词映射成hash值
+    for(int i = 0; i < n; ++i) {
+        lens[i] = words[i].size();
+        // 遍历单词所有字符，生成两个hash值
+        for(int j = 0; j < lens[i]; ++j) {
+            rev_hash[i] = (rev_hash[i] + (words[i][j] - 96) * pows[j]) % mod3; // 从左往右升位
+            hash[i] = (hash[i] + (words[i][lens[i] - 1 - j] - 96) * pows[j]) % mod3; // 从右往左升位
+        }
+    }
+    vector<vector<int>> result = {};
+    // 遍历所有串，判断是否构成回文，构成则加入结果串。即判断：单词i的hash高位进位 + 单词j的hash = 单词j的rev_hash进位 + 单词i的rev_hash
+    for(int i = 0; i < n; ++i) {
+        for(int j = 0; j < n; ++j) {
+            if(i == j) continue;
+            if((hash[i] * pows[lens[j]] + hash[j]) % mod3 == (rev_hash[j] * pows[lens[i]] + rev_hash[i]) % mod3) {
+                result.emplace_back(vector<int>{i, j});
+            }
+        }
+    }
+    return result;
+}
+```
+

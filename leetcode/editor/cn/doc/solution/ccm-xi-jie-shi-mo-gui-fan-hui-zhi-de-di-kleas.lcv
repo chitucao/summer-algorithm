@@ -1,0 +1,102 @@
+### 解题思路
+
+重点在于数据结构的定义，字典树
+
+### 代码
+
+* java
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+class FileSystem {
+    static class Path {
+        private int value;
+
+        private Map<String, Path> subPathMap = new HashMap<>();
+
+        public Path(int value) {
+            this.value = value;
+        }
+    }
+
+    private static Map<String, Path> fileSystemRoots;
+
+    public FileSystem() {
+        fileSystemRoots = new HashMap<>();
+    }
+    
+    public boolean createPath(String path, int value) {
+        if (get(path) != -1) {
+            // 路径存在
+            return false;
+        }
+
+        String[] pathArray = path.substring(1).split("/");
+        if (!fileSystemRoots.containsKey(pathArray[0])) {
+            // 创建路径
+            if (pathArray.length != 1) {
+                // 父目录不存在
+                return false;
+            }
+
+            // 创建
+            fileSystemRoots.put(pathArray[0], new Path(value));
+            return true;
+        }
+
+        Path root = fileSystemRoots.get(pathArray[0]);
+        return recursive(root, 1, pathArray, value);
+    }
+    
+    public int get(String path) {
+        String[] pathArray = path.substring(1).split("/");
+        if (!fileSystemRoots.containsKey(pathArray[0])) {
+            return -1;
+        }
+        Path root = fileSystemRoots.get(pathArray[0]);
+        return recursive(root, 1, pathArray);
+    }
+
+    private boolean recursive(Path path, int depth, String[] pathArray, int value) {
+        if (depth == pathArray.length) { // 原则上走不进来
+            // 已经遍历完了所有层目录，说明目录存在，创建失败
+            return false;
+        }
+        if (!path.subPathMap.containsKey(pathArray[depth])) {
+            // 本层目录不存在，说明目录不存在
+            if (depth != pathArray.length - 1) {
+                // 父级目录不存在，创建失败
+                return false;
+            }
+            path.subPathMap.put(pathArray[depth], new Path(value));
+            return true;
+        }
+
+        return recursive(path.subPathMap.get(pathArray[depth]), depth + 1, pathArray, value);
+
+    }
+
+    private int recursive(Path path, int depth, String[] pathArray) {
+        if (depth == pathArray.length) {
+            // 已经遍历完了所有层目录，说明目录存在
+            return path.value;
+        }
+        if (!path.subPathMap.containsKey(pathArray[depth])) {
+            // 本层目录不存在，说明目录不存在
+            return -1;
+        }
+
+        return recursive(path.subPathMap.get(pathArray[depth]), depth + 1, pathArray);
+    }
+}
+
+/**
+ * Your FileSystem object will be instantiated and called as such:
+ * FileSystem obj = new FileSystem();
+ * boolean param_1 = obj.createPath(path,value);
+ * int param_2 = obj.get(path);
+ */
+```
+

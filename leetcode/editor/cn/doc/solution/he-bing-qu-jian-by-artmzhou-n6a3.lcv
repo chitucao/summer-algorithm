@@ -1,0 +1,47 @@
+### 解题思路
+
+先使用比较器排序，然后更新右区间
+
+执行用时：7 ms, 在所有 Java 提交中击败了75.36% 的用户
+内存消耗：40.9 MB, 在所有 Java 提交中击败了87.65% 的用户
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, new Comparator<int[]>() {
+            @Override
+            public int compare(int[] o1, int[] o2) {
+                return o1[0]-o2[0];
+            }
+        });
+        List<int[]>list=new ArrayList<>();
+        list.add(intervals[0]);
+        int n=1;//记录list长度
+        for(int i=1;i<intervals.length;i++){
+            int[] temp=list.get(n-1);
+            //当前区间的左边界小于等于list最后一个区间的右边界
+            if(intervals[i][0]<=temp[1]){
+                if(intervals[i][1]>temp[1]){
+                    temp[1]=intervals[i][1];
+                }
+            }else{
+                list.add(intervals[i]);
+                n++;
+            }
+        }
+        // int[][]res=new int[n][];
+        // int j=0;
+        // for(int[] i:list){
+        //     res[j]=i;
+        //     j++;
+        // }
+        // return res;
+        return list.toArray(new int[n][]);
+    }
+}
+```
+

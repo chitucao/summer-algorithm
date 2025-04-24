@@ -1,0 +1,91 @@
+官方题解给出的方法是在 while 循环内，记录当前层的长度，并且再次循环。这里为大家提供一个不需要嵌套循环的解题思路 —— 使用哨兵节点标记每一层末尾。
+
+1. 在队列中添加根节点和一个标记第一层结束的哨兵节点
+
+2. 在队列不为空时进行循环
+   * 遇到节点
+
+     将节点值加入当前层列表
+
+     将子节点加入队列
+
+   * 遇到哨兵，表示当前层已经结束
+
+     将当前层列表加入结果列表
+
+     * 如果该哨兵之后还有元素，则在队列末尾加入新的哨兵。将当前层移入结果队列，并新建下一层列表
+     * 如果该哨兵之后没有元素，表示遍历结束
+
+<![力扣图解.001.jpeg](https://pic.leetcode-cn.com/1626162782-GSqQIt-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.001.jpeg),![力扣图解.002.jpeg](https://pic.leetcode-cn.com/1626162782-iDjBaR-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.002.jpeg),![力扣图解.003.jpeg](https://pic.leetcode-cn.com/1626162782-fhIOyE-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.003.jpeg),![力扣图解.004.jpeg](https://pic.leetcode-cn.com/1626162782-kmtKwi-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.004.jpeg),![力扣图解.005.jpeg](https://pic.leetcode-cn.com/1626162782-JfcUxf-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.005.jpeg),![力扣图解.006.jpeg](https://pic.leetcode-cn.com/1626162782-fQbVNi-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.006.jpeg),![力扣图解.007.jpeg](https://pic.leetcode-cn.com/1626162782-TZdLJk-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.007.jpeg),![力扣图解.008.jpeg](https://pic.leetcode-cn.com/1626162782-YXrosB-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.008.jpeg),![力扣图解.009.jpeg](https://pic.leetcode-cn.com/1626162782-CKRsmP-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.009.jpeg),![力扣图解.010.jpeg](https://pic.leetcode-cn.com/1626162782-LBrFXK-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.010.jpeg),![力扣图解.011.jpeg](https://pic.leetcode-cn.com/1626162782-qFEHuT-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.011.jpeg),![力扣图解.012.jpeg](https://pic.leetcode-cn.com/1626162782-JAuaPS-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.012.jpeg)>
+
+## 参考代码
+
+* java
+
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> result = new LinkedList<>();
+        if(root == null){
+            return result;
+        }
+        // 使用 Object 类型队列
+        Deque<Object> queue = new LinkedList<>();
+        // 添加根节点
+        queue.addLast(root);
+        // 添加 0 作为哨兵节点
+        queue.addLast(0);
+        // 存储每一层的节点值
+        List<Integer> eachLayer = new LinkedList<>();
+        while(!queue.isEmpty()){
+            // 获取并移除队列第一个元素
+            Object pop = queue.removeFirst();
+
+            if(pop instanceof Integer){
+                // 如果该元素是 Integer 类型，也就是之前加入的 0 哨兵节点
+                // 表示已经到了每一层的末尾
+
+                if(!queue.isEmpty()){
+                    // 如果此时队列不为空，表示还有下一层节点等待遍历
+                    // 添加新的哨兵节点
+                    queue.addLast(0);
+                    // 将保存的当前层的节点值加入 结果列表
+                    result.add(eachLayer);
+                    // 新建一个层列表
+                    eachLayer = new LinkedList<>();
+                }else{
+                    // 如果此时队列为空，表示当前已经遍历完所有节点
+                    // 将当前层加入结果列表即可
+                    result.add(eachLayer);
+                }
+            }else{
+                // 否则当前元素是 TreeNode
+                // 类型转换
+                TreeNode curNode = (TreeNode) pop;
+                // 添加当前节点值进入当前层列表
+                eachLayer.add(curNode.val);
+                // 添加当前节点的子节点进入队列
+                if(curNode.left!=null){
+                    queue.addLast(curNode.left);
+                }
+                if(curNode.right!=null){
+                    queue.addLast(curNode.right);
+                }
+            }
+        }
+        return result;
+    }
+}
+```
+
+### 复杂度分析
+
+时间复杂度为 O(n), 因为从头至尾遍历了所有元素一次
+空间复杂度尾 O (n), 因为使用了一个辅助列表存储当前层元素，一个列表存储便利结果
+
+运行时间和内存消耗和官方代码的结果不相上下
+
+![力扣图解.gif](https://pic.leetcode-cn.com/1626165754-HaIysT-%E5%8A%9B%E6%89%A3%E5%9B%BE%E8%A7%A3.gif)
+![运行结果.png](https://pic.leetcode-cn.com/1626165783-XsLbYu-Xnip2021-07-13_10-26-00.png)
+
+如果有帮助，求点赞，谢谢 ^_^

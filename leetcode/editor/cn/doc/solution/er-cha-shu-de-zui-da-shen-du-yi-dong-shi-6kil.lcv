@@ -1,0 +1,68 @@
+### 解题视频
+
+![计算二叉树深度(字幕).mp4](https://leetcode-cn.com/problems/maximum-depth-of-binary-tree/solution/er-cha-shu-de-zui-da-shen-du-yi-dong-shi-6kil/7a3d658e-14a1-45de-be8a-e1b9d8a14f51)
+
+### 解题思路
+
+把一个大规模的问题，拆分为多个小规模的子问题
+要求3为根节点的二叉树深度：
+以9为根节点的二叉树的深度x
+以20为根节点的二叉树的深度y
+答案=Max(9为根节点的二叉树的深度x,20为根节点的二叉树的深度y)+1
+![小规模问题.png](https://pic.leetcode-cn.com/1631543537-CYaqGn-%E5%B0%8F%E8%A7%84%E6%A8%A1%E9%97%AE%E9%A2%98.png)
+
+#### 子问题
+
+原问题：计算**3**为根节点的二叉树的深度。
+子问题：计算**9**为根节点的二叉树的深度。
+子问题：计算**20**为根节点的二叉树的深度。
+所谓子问题就是和原问题一样，只是规模降低了。
+
+#### 实现思路
+
+- 传递参数
+  约束子问题的输入和输出
+  输入根节点，输出该根节点对应的深度
+- 单层逻辑
+  约束一次递归需要干什么事情
+  单层二叉树的深度=Max(左子树的深度,右子树的深度)+1
+- 退出条件
+  递归应该如何结束
+  root节点为null,深度自然为0
+
+### 代码
+
+* java
+
+```java
+/**
+ * Definition for a binary tree node.
+ * public class TreeNode {
+ *     int val;
+ *     TreeNode left;
+ *     TreeNode right;
+ *     TreeNode() {}
+ *     TreeNode(int val) { this.val = val; }
+ *     TreeNode(int val, TreeNode left, TreeNode right) {
+ *         this.val = val;
+ *         this.left = left;
+ *         this.right = right;
+ *     }
+ * }
+ */
+class Solution {
+    public int maxDepth(TreeNode root) {
+        //退出条件
+        if(null == root){
+            return 0;
+        }
+        //单层逻辑
+        //左子树的深度和右子树的深度最大的值+1就是二叉树的深度
+
+        //传递参数
+        //传入root,返回深度
+        return Math.max(maxDepth(root.left),maxDepth(root.right)) + 1;
+    }
+}
+```
+

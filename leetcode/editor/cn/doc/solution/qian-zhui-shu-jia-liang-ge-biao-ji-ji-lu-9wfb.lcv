@@ -1,0 +1,78 @@
+### 解题思路
+
+此处撰写解题思路
+
+### 代码
+
+* cpp
+
+```cpp
+class Trie {
+public:
+Trie* tr[26];
+int n1;
+int n2;
+    Trie():n1(0),n2(0){
+        for(int i=0;i<26;i++){
+            tr[i] = nullptr;
+        }
+    }
+    
+    void insert(string word) {
+        Trie* root = this;
+        for(int i=0;i<word.length();i++){
+            if(root->tr[word[i]-'a']==nullptr){
+                root->tr[word[i]-'a'] = new Trie();
+            }
+            root->n2++;
+            root = root->tr[word[i]-'a'];
+        }
+        root->n2++;
+        root->n1+=1;
+    }
+    
+    int countWordsEqualTo(string word) {
+        Trie* root = this;
+        for(int i=0;i<word.length();i++){
+            if(root->tr[word[i]-'a']==nullptr){
+                return 0;
+            }
+            root = root->tr[word[i]-'a'];
+        }
+        return root->n1;
+
+    }
+    
+    int countWordsStartingWith(string word) {
+        Trie* root = this;
+        for(int i=0;i<word.length();i++){
+            if(root->tr[word[i]-'a']==nullptr){
+                return 0;
+            }
+            root = root->tr[word[i]-'a'];
+        }
+        return root->n2;
+
+    }
+    
+    void erase(string word) {
+        Trie* root = this;  
+        for(int i=0;i<word.length();i++){
+            root = root->tr[word[i]-'a'];
+            root->n2--;
+        }
+        root->n1--;
+
+    }
+};
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * Trie* obj = new Trie();
+ * obj->insert(word);
+ * int param_2 = obj->countWordsEqualTo(word);
+ * int param_3 = obj->countWordsStartingWith(prefix);
+ * obj->erase(word);
+ */
+```
+

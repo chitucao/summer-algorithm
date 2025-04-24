@@ -1,0 +1,85 @@
+### 解题思路
+
+**一道经典的字典树的模板题**
+
+### 代码
+
+* cpp
+
+```cpp
+class Trie {
+public:
+    Trie* child[26];
+    int as_word;
+    int as_prefix;
+    Trie() {
+        memset(child,NULL,sizeof(child));
+        as_word=0;
+        as_prefix=0;
+    }
+    
+    void insert(string word) {
+        Trie* root=this;
+        int N=word.size();
+        for(int i=0;i<N;i++){
+            if(root->child[word[i]-'a']==nullptr){
+                root->child[word[i]-'a']=new Trie();
+            }
+            root->child[word[i]-'a']->as_prefix++;
+            root=root->child[word[i]-'a'];
+        }
+        root->as_word++;
+    }
+    
+    int countWordsEqualTo(string word) {
+        Trie* root=this;
+        int N=word.size();
+        for(int i=0;i<N;i++){
+            int next=word[i]-'a';
+            if(root->child[next]==nullptr){
+                return 0;
+            }
+            root=root->child[next];
+        }
+        return root->as_word;
+    }
+    
+    int countWordsStartingWith(string prefix) {
+        Trie* root=this;
+        int N=prefix.size();
+        for(int i=0;i<N;i++){
+            int next=prefix[i]-'a';
+            if(root->child[next]==nullptr){
+                return 0;
+            }
+            root=root->child[next];
+        }
+        return root->as_prefix;
+    }
+    
+    void erase(string word) {
+        Trie* root=this;
+        int N=word.size();
+        for(int i=0;i<N;i++){
+            int next=word[i]-'a';
+            if(root->child[next]==nullptr){
+                return ;
+            }
+            root->child[next]->as_prefix--;
+            root=root->child[next];
+        }
+        root->as_word--;
+        return ;
+    }
+};
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * Trie* obj = new Trie();
+ * obj->insert(word);
+ * int param_2 = obj->countWordsEqualTo(word);
+ * int param_3 = obj->countWordsStartingWith(prefix);
+ * obj->erase(word);
+ */
+```
+

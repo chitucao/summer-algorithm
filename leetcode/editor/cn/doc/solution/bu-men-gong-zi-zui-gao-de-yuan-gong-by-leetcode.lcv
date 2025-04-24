@@ -1,0 +1,62 @@
+#### 方法：使用 `JOIN` 和 `IN` 语句
+
+**算法**
+
+因为 **Employee** 表包含 *Salary* 和 *DepartmentId* 字段，我们可以以此在部门内查询最高工资。
+
+* sql
+
+```sql
+SELECT
+    DepartmentId, MAX(Salary)
+FROM
+    Employee
+GROUP BY DepartmentId;
+```
+
+> 注意：有可能有多个员工同时拥有最高工资，所以最好在这个查询中不包含雇员名字的信息。
+
+* 
+
+```
+| DepartmentId | MAX(Salary) |
+|--------------|-------------|
+| 1            | 90000       |
+| 2            | 80000       |
+```
+
+然后，我们可以把表 **Employee** 和 **Department** 连接，再在这张临时表里用 `IN` 语句查询部门名字和工资的关系。
+
+**MySQL**
+
+* sql
+
+```sql
+SELECT
+    Department.name AS 'Department',
+    Employee.name AS 'Employee',
+    Salary
+FROM
+    Employee
+        JOIN
+    Department ON Employee.DepartmentId = Department.Id
+WHERE
+    (Employee.DepartmentId , Salary) IN
+    (   SELECT
+            DepartmentId, MAX(Salary)
+        FROM
+            Employee
+        GROUP BY DepartmentId
+	)
+;
+```
+
+* 
+
+```
+| Department | Employee | Salary |
+|------------|----------|--------|
+| Sales      | Henry    | 80000  |
+| IT         | Max      | 90000  |
+```
+

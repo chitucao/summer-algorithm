@@ -1,0 +1,103 @@
+* java
+
+```java
+class Trie {
+
+    Node root = new Node(0, 26);
+
+    public Trie() {
+    }
+    
+    public void insert(String word) {
+        Node node = root;
+        for (char c : word.toCharArray()) {
+            if (node.children[c - 'a'] == null) {
+                node.children[c - 'a'] = new Node(0, 26);
+            }
+            node = node.children[c - 'a'];
+        }
+        node.count++;
+    }
+    
+    public int countWordsEqualTo(String word) {
+        Node node = getNode(word);
+        return node == null ? 0 : node.count;
+    }
+    
+    public int countWordsStartingWith(String prefix) {
+        Node node = getNode(prefix);
+        return countWords(node);
+    }
+
+    private Node getNode(String word) {
+        Node node = root;
+        for (char c : word.toCharArray()) {
+            if (node.children[c - 'a'] == null) {
+                return null;
+            }
+            node = node.children[c - 'a'];
+        }
+        return node;
+    }
+
+    private int countWords(Node node) {
+        if (node == null) {
+            return 0;
+        }
+        int res = node.count;
+        for (int i = 0; i < node.children.length; i++) {
+            res += countWords(node.children[i]);
+        }
+        return res;
+    }
+    
+    public void erase(String word) {
+        erase(root, word, 0);
+    }
+
+    private Node erase(Node node, String word, int i) {
+        if (node == null) {
+            return null;
+        }
+
+        if (i == word.length()) {
+            node.count--;
+        } else {
+            node.children[word.charAt(i) - 'a'] = erase(node.children[word.charAt(i) - 'a'], word, i + 1);
+        }
+        
+        if (node.count > 0) {
+            return node;
+        }
+        for (int j = 0; j < 26; j++) {
+            if (node.children[j] != null) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    static class Node {
+        int count;
+        Node[] children;
+        
+        Node() {
+        }
+
+        Node(int count, int size) {
+            this.count = count;
+            children = new Node[size];
+        }
+    }
+}
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * Trie obj = new Trie();
+ * obj.insert(word);
+ * int param_2 = obj.countWordsEqualTo(word);
+ * int param_3 = obj.countWordsStartingWith(prefix);
+ * obj.erase(word);
+ */
+```
+

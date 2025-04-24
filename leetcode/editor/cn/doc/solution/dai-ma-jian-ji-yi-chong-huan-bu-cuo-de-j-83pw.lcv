@@ -1,0 +1,26 @@
+[详细刷题视频合集](https://xiaochen1024.com/series/6196129fc1553b002e57bef5/6196208ec1553b002e57bef6)      
+[刷题笔记](https://xiaochen1024.com/courseware/60b4f11ab1aa91002eb53b18)
+先对数组进行排序. 则相同的都在一块.然后遍历, 相同的步进2,不相同步进1,即可
+
+* 
+
+```
+var singleNumber = function(nums) {
+    nums = nums.sort((a,b) => a-b)
+    const ret = []
+    const len = nums.length
+    let i = 0
+    while (i < len) {
+        if(nums[i] === nums[i+1]) {
+            i += 2
+        } else {
+            ret.push(nums[i])
+            i++
+        }
+    }
+
+    return ret
+};
+
+```
+

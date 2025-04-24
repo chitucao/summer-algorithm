@@ -1,0 +1,37 @@
+![image.png](https://pic.leetcode-cn.com/1632469428-AAkMLw-image.png)
+![image.png](https://pic.leetcode-cn.com/1632469481-JiJSop-image.png)
+![image.png](https://pic.leetcode-cn.com/1632469489-lJVVRl-image.png)
+![image.png](https://pic.leetcode-cn.com/1632469500-sWMHUM-image.png)
+
+抽象图一二ij
+
+* 
+
+```
+class Solution {
+public:
+    vector<int> numMovesStonesII(vector<int>& stones) {
+        sort(stones.begin(),stones.end());
+        return {getMin(stones),getMax(stones)};
+    }
+    int getMax(vector<int>&stones){
+        int n=stones.size();
+        return 1+max(stones[n-1]-stones[1]+1-n,stones[n-2]-stones[0]+1-n);
+    }
+    int getMin(vector<int>&stones){
+        int n=stones.size();
+        int left=0,right=0;
+        int cnt=0;
+        while(right<n){
+            while(stones[right]-stones[left]+1>n){
+                left++;
+            }
+            right++;
+            cnt=max(cnt,right-left);
+        }
+        if(cnt==n-1&&(stones[n-2]-stones[0]==n-2-0&&stones[n-1]-stones[n-2]!=2||stones[n-1]-stones[1]==n-1-1&&stones[1]-stones[0]!=2))return 2;
+        return n-cnt;
+    }
+};
+```
+

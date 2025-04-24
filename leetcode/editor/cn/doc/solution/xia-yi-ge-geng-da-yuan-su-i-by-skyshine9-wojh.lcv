@@ -1,0 +1,38 @@
+### 解题思路
+
+使用栈存储nums2中的元素，找出栈中元素的下一个更大元素并存入Map集合中
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public int[] nextGreaterElement(int[] nums1, int[] nums2) {
+        //定义返回结果
+        int res[] = new int[nums1.length];
+        //定义栈
+        Stack<Integer> stack = new Stack<>();
+        //定义Map集合，key表示nums2中的元素，value表示key的下一个更大元素
+        Map<Integer, Integer> map = new HashMap<>();
+
+        //遍历nums2
+        for (int i = 0; i < nums2.length; i++) {
+            while (!stack.isEmpty() && stack.peek() < nums2[i]) {
+                //找出栈中元素的下一个更大元素
+                map.put(stack.pop(), nums2[i]);
+            }
+            //当前元素入栈
+            stack.push(nums2[i]);
+        }
+
+        //遍历nums1
+        for (int i = 0; i < nums1.length; i++) {
+            //从Map集合中取出value，不存在则赋值为-1
+            res[i] = map.getOrDefault(nums1[i], -1);
+        }
+        return res;
+    }
+}
+```
+

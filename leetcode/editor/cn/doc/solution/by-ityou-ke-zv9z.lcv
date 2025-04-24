@@ -1,0 +1,28 @@
+[详细刷题视频合集](https://xiaochen1024.com/series/6196129fc1553b002e57bef5/6196208ec1553b002e57bef6)      
+[刷题笔记](https://xiaochen1024.com/courseware/60b4f11ab1aa91002eb53b18)
+JS 双指针
+
+* 
+
+```
+var intersection = function(nums1, nums2) {
+    nums1.sort((a, b) => a - b)
+    nums2.sort((a, b) => a - b)
+    let pointer1 = 0
+    let pointer2 = 0
+    const set = new Set()
+    while (pointer1 < nums1.length && pointer2 < nums2.length) {
+        if (nums1[pointer1] === nums2[pointer2]) {
+            set.add(nums1[pointer1])
+            pointer1++
+            pointer2++
+        } else if (nums1[pointer1] < nums2[pointer2]) {
+            pointer1++
+        } else {
+            pointer2++
+        }
+    }
+    return [...set]
+};
+```
+

@@ -1,0 +1,45 @@
+### 方法一：哈希表
+
+利用hashmap存储次数
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public int majorityElement(int[] nums) {
+        HashMap<Integer, Integer> counts = new HashMap<>();
+        for(int num : nums){
+            counts.put(num, counts.getOrDefault(num, 0) + 1);
+        }
+        int max = 0;
+        int res = nums[0];
+        for(Map.Entry<Integer, Integer> count :counts.entrySet()){
+            if(max < count.getValue()){
+                max = count.getValue();
+                res = count.getKey();
+            }
+        }
+        return res;
+    }
+}
+```
+
+### 方法二：排序
+
+直接选n / 2
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public int majorityElement(int[] nums) {
+        Arrays.sort(nums);
+        return nums[nums.length/2];
+    }
+}
+```
+

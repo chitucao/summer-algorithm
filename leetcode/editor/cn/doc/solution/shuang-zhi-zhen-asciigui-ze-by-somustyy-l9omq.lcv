@@ -1,0 +1,53 @@
+### 解题思路
+
+* 通过双指针 left和right
+* left和right最开始分别指向"字符串"的首部和末尾，遍历并比较是否相等
+* 如果left，right指针对应字符是非数字和字母的，则让对应指针指向下一个位置
+* 在匹配是否一致时，注意条件必须是大小写字母，如果是数字则直接匹配是否一致
+* 因为字符串存在大小写，可以使用2种方案:
+  1. 比较时left和right指向的字符统一转换为大写或小写
+  2. 可以枚举出left和right指向2个字符的4种情况:
+     * 1.array[left]小写 array[right]大写 : array[left]小写 + 32 = array[right]大写
+     * 2.array[left]大写 array[right]]小写 : array[left]大写 - 32 = array[right]小写
+     * 3.array[left]同大 ： array[left]大写 = array[right]大写
+     * 4.array[left]同小 ： array[left]小写 = array[right]小写
+* 时间复杂度：O(n)
+* 空间复杂度：O(1)
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public boolean isPalindrome(String s) {
+        if(s == null) return false;
+        if(s != null && s.length() == 0) return true;
+        char[] array = s.toCharArray();
+        int left = 0;
+        int right = s.length() - 1;
+        while(left < right){
+            //非英文字母和数字情况，left指针右移
+            while (left < right && !((array[left] >= 'a' && array[left] <= 'z') || (array[left] >= 'A' && array[left] <= 'Z') || (array[left] >= '0' && array[left] <= '9'))) {
+                left++;
+            }
+            //非英文字母和数字情况，right指针左移
+            while (left < right && !((array[right] >= 'a' && array[right] <= 'z') || (array[right] >= 'A' && array[right] <= 'Z') || (array[right] >= '0' && array[right] <= '9'))) {
+                right--;
+            }
+
+            //不匹配
+            //字母通过ASCII的大小写值的差值32来匹配大小写相同字母的比较，数字不需要
+            if (!(((array[left] >= 'a' && array[left] <= 'z' || array[left] >= 'A' && array[left] <= 'Z') && (array[right] >= 'a' && array[right] <= 'z' || array[right] >= 'A' && array[right] <= 'Z') && (array[left] - 32 == array[right] || array[left] + 32 == array[right])) || array[left] == array[right])) {
+                return false;
+            }
+            //left，right指针移动到下一位
+            left++;
+            right--;
+        }
+        //完全匹配，是回文串
+        return true;
+    }
+}
+```
+

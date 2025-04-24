@@ -1,0 +1,41 @@
+21.0%的通过率，这题叫做简单？
+
+### 代码
+
+* cpp
+
+```cpp
+class Solution {
+public:
+    int divide(int a, int b)
+    {
+        //注意负数变正数时会越界，可转换思路->正数转负数则不会越界
+        int sign = (a > 0) ^ (b > 0) ? -1 : 1;//判断符号
+        int ans = 0;
+        if (a == INT_MIN && b == -1)
+            return INT_MAX;
+        if (b == INT_MIN)
+            return a == INT_MIN ? 1 : 0;
+        if (a > 0)
+            a = -a;
+        if (b < 0)
+            b = -b;
+        while (a <= -b)
+        {
+            int n = 0;
+            while (a <= -(b << n))
+            {
+                n++;
+                if ((b << n - 1) > (b << n))//-运算符优先级高于<<，
+                    //右移后数值变小表示到达边界点，右移不等于b*2^n,此举保证右移运算符的正确性。
+                    break;
+            }
+            n--;
+            ans -= 1 << n;
+            a += (b << n);
+        }
+        return sign == -1 ? ans : -ans;
+    }
+};
+```
+

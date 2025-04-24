@@ -1,0 +1,96 @@
+#### 方法一：深度优先搜索
+
+我们可以用搜索树的形式来展开搜索空间。如下图所示，根节点代表起始位置，每个节点有 `4` 个孩子，表示 `4` 种不同的路线：左、右、上、下。经过某条路线到达一个新的节点，就表示在迷宫中选择某个方向滚动直到停止。
+
+![Maze_Tree](https://pic.leetcode-cn.com/Figures/490_Maze_Tree.PNG)
+
+我们可以使用深度优先搜索对整颗搜索树进行遍历。我们从起始位置开始，每次选择一条路线进行搜索，并用一个二维布尔数组 `visited` 表示是否曾经到达过位置 `(i, j)` ，若在某一次搜索到位置 `(i, j)` 时，`visited[i, j] = true`，那么我们可以进行回溯，不必继续搜索下去。
+
+<![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide1.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide2.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide3.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide4.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide5.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide6.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide7.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide8.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide9.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_DFSSlide10.PNG)>
+
+* [sol1]
+
+```Java
+public class Solution {
+    public boolean hasPath(int[][] maze, int[] start, int[] destination) {
+        boolean[][] visited = new boolean[maze.length][maze[0].length];
+        return dfs(maze, start, destination, visited);
+    }
+    public boolean dfs(int[][] maze, int[] start, int[] destination, boolean[][] visited) {
+        if (visited[start[0]][start[1]])
+            return false;
+        if (start[0] == destination[0] && start[1] == destination[1])
+            return true;
+        visited[start[0]][start[1]] = true;
+        int r = start[1] + 1, l = start[1] - 1, u = start[0] - 1, d = start[0] + 1;
+        while (r < maze[0].length && maze[start[0]][r] == 0) // right
+            r++;
+        if (dfs(maze, new int[] {start[0], r - 1}, destination, visited))
+            return true;
+        while (l >= 0 && maze[start[0]][l] == 0) //left
+            l--;
+        if (dfs(maze, new int[] {start[0], l + 1}, destination, visited))
+            return true;
+        while (u >= 0 && maze[u][start[1]] == 0) //up
+            u--;
+        if (dfs(maze, new int[] {u + 1, start[1]}, destination, visited))
+            return true;
+        while (d < maze.length && maze[d][start[1]] == 0) //down
+            d++;
+        if (dfs(maze, new int[] {d - 1, start[1]}, destination, visited))
+            return true;
+        return false;
+    }
+}
+```
+
+**复杂度分析**
+
+* 时间复杂度：$O(MN)$，其中 $M$ 和 $N$ 是迷宫的高和宽。
+
+* 空间复杂度：$O(MN)$。
+
+#### 方法二：广度优先搜索
+
+我们同样可以使用广度优先搜索，实现细节与深度优先搜索类似，同样会使用一个二维布尔数组 `visited`，若 `visited[i, j] = true`，则表示曾经到达过位置 `(i, j)`。
+
+<![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide1.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide2.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide3.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide4.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide5.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide6.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide7.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide8.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide9.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide10.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide11.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide12.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide13.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide14.PNG),![1000](https://pic.leetcode-cn.com/Figures/490_Maze_BFSSlide15.PNG)>
+
+* [sol2]
+
+```Java
+public class Solution {
+    public boolean hasPath(int[][] maze, int[] start, int[] destination) {
+        boolean[][] visited = new boolean[maze.length][maze[0].length];
+        int[][] dirs={{0, 1}, {0, -1}, {-1, 0}, {1, 0}};
+        Queue < int[] > queue = new LinkedList < > ();
+        queue.add(start);
+        visited[start[0]][start[1]] = true;
+        while (!queue.isEmpty()) {
+            int[] s = queue.remove();
+            if (s[0] == destination[0] && s[1] == destination[1])
+                return true;
+            for (int[] dir: dirs) {
+                int x = s[0] + dir[0];
+                int y = s[1] + dir[1];
+                while (x >= 0 && y >= 0 && x < maze.length && y < maze[0].length && maze[x][y] == 0) {
+                    x += dir[0];
+                    y += dir[1];
+                }
+                if (!visited[x - dir[0]][y - dir[1]]) {
+                    queue.add(new int[] {x - dir[0], y - dir[1]});
+                    visited[x - dir[0]][y - dir[1]] = true;
+                }
+            }
+        }
+        return false;
+    }
+}
+```
+
+**复杂度分析**
+
+* 时间复杂度：$O(MN)$，其中 $M$ 和 $N$ 是迷宫的高和宽。
+
+* 空间复杂度：$O(MN)$。
+

@@ -1,0 +1,88 @@
+> Problem: [1804. 实现 Trie （前缀树） II](https://leetcode.cn/problems/implement-trie-ii-prefix-tree/description/)
+
+# Code
+
+* []
+
+```Java
+class Trie {
+    Node root;
+
+    public Trie() {
+        this.root = new Node();
+    }
+    
+    public void insert(String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            char c = word.charAt(i);
+            if (cur.array[c - 'a'] == null) {
+                cur.array[c - 'a'] = new Node();
+            }
+            cur = cur.array[c - 'a'];
+            cur.prefixCount++;
+        }
+        cur.count++;
+    }
+    
+    public int countWordsEqualTo(String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            char c = word.charAt(i);
+            if (cur.array[c - 'a'] == null) {
+                return 0;
+            } else {
+                cur = cur.array[c - 'a'];
+            }
+        }
+        return cur.count;
+    }
+    
+    public int countWordsStartingWith(String prefix) {
+        Node cur = root;
+        for (int i = 0; i < prefix.length(); i++) {
+            char c = prefix.charAt(i);
+            if (cur.array[c - 'a'] == null) {
+                return 0;
+            } else {
+                cur = cur.array[c - 'a'];
+            }
+        }
+        return cur.prefixCount;
+    }
+    
+    public void erase(String word) {
+        Node cur = root;
+        for (int i = 0; i < word.length(); i++) {
+            char c = word.charAt(i);
+            if (cur.array[c - 'a'] == null) {
+                return;
+            } else {
+                cur = cur.array[c - 'a'];
+            }
+            cur.prefixCount--;
+        }
+        cur.count--;
+    }
+}
+class Node {
+    Node[] array;
+    int count;
+    int prefixCount;
+    Node() {
+        this.array = new Node[26];
+        this.count = 0;
+        this.prefixCount = 0;
+    }
+}
+
+/**
+ * Your Trie object will be instantiated and called as such:
+ * Trie obj = new Trie();
+ * obj.insert(word);
+ * int param_2 = obj.countWordsEqualTo(word);
+ * int param_3 = obj.countWordsStartingWith(prefix);
+ * obj.erase(word);
+ */
+```
+

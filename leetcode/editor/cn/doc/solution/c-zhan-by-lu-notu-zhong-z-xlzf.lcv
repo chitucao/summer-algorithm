@@ -1,0 +1,51 @@
+本题与逆波兰表达式类似，都是利用两个栈解决
+利用一个数字栈与一个符号栈来处理，首先遍历整个字符串，在遍历中分为以下四种情况：
+1.该字符是数字。因为不知道数字的大小，因此利用一个字符串转数字的小技巧来处理，首先定义一个临时变量为num，每碰见一个字符都让num=num*10+该字符，这样就可以在不知道数字的位数的情况下获得数字大小了
+2.该字符是'['。当碰见左括号时，说明数字部分已经结束，此时将num压入数字栈中，并将num置为0，以便处理下一个数字部分。然后将左括号压入符号栈中
+3.该字符是']'。当碰见右括号时，不断弹出符号栈中的字符直到栈顶为左括号为止，因为左括号是符号栈弹出元素终止的标记，所以不要忘记把此时符号栈栈顶的左括号弹出。因为栈先进后出的特性，将弹出的字符组成字符串后要进行一次反转，然后获取数字栈栈顶的值a，并弹出栈顶元素，将反转后的字符串拼接a次，然后重新压回到符号栈中。
+4.该字符为普通的字符。此时直接将该字符压入符号栈即可
+在实际代码中，可以用string来模拟栈操作，因为string有push_back与pop_back方法，刚好可以模拟入栈与出栈，利用string模拟栈操作，好处就是最后可以直接返回string作为答案
+
+* 
+
+```
+class Solution {
+public:
+    string decodeString(string s) {
+        stack<int> st_num;   //数字栈
+        string symbol;       //string模拟符号栈
+        int num=0;           //用于处理数字部分的变量num
+        for(int i=0;i<s.size();i++)
+        {
+            if(s[i]>='0'&&s[i]<='9'){  //情况1
+                num=s[i]-'0'+num*10;
+            }else if(s[i]=='['){       //情况2
+                st_num.push(num);
+                num=0;
+                symbol+=s[i];
+            }else if(s[i]==']'){       //情况3
+                int j=symbol.size()-1;
+                string tmp_string;
+                while(symbol[j]!='[')
+                {
+                    tmp_string+=symbol[j];
+                    symbol.pop_back();
+                    j--;
+                }
+                symbol.pop_back();
+                int tmp_num=st_num.top();
+                st_num.pop();
+                reverse(tmp_string.begin(),tmp_string.end());
+                for(int k=0;k<tmp_num;k++)
+                {
+                    symbol+=tmp_string;
+                }
+            }else{                     //情况4
+                symbol+=s[i];
+            }
+        }
+        return symbol;
+    }
+};
+```
+

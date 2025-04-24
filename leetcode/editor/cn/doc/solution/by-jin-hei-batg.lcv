@@ -1,0 +1,45 @@
+* 
+
+```
+/**
+ * @param {string} s
+ * @return {number}
+ */
+var countSubstrings = function(s) {
+    if (s.length < 2) {
+        return s.length;
+    }
+    let center = 0, R = 0;
+    let newS = '#' + s.split('').join('#') + '#';
+    let newLen = newS.length;
+    let r = new Array(newLen).fill(0);
+    r[0] = 0;
+    let res = 0;
+    for (let i = 1; i < newLen - 1; i++) {
+        let j = 2 * center - i;
+        if (i < R) {
+            r[i] = Math.min(R-i, r[j]);
+        } else {
+            r[i] = 0;
+        }
+        let right = i + r[i] + 1;
+        let left = i - r[i] - 1;
+        while (left >= 0 && right <= newLen - 1 && newS[left] === newS[right]) {
+            left--;
+            right++;
+            r[i]++
+        }
+        if (i + r[i] > R) {
+            R = i + r[i];
+            center = i;
+        }
+        if (newS[i] === '#') {
+            res += Math.floor((r[i] + 1) / 2);
+        } else {
+            res += Math.floor(r[i] / 2) + 1;
+        }
+    }
+    return res;
+};
+```
+

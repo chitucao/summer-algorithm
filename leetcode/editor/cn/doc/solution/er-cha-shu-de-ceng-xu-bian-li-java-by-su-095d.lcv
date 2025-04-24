@@ -1,0 +1,55 @@
+### 解题思路
+
+&emsp;&emsp;二叉树的层序遍历和二叉树的前中后序遍历不同，层序遍历使用的是遍历迭代的思想而不是递归。
+&emsp;&emsp;分析如下：
+- 首先，层序遍历的核心数据结构是一个队列 Queue。
+- 代码框架中最重要的是两个循环
+  - while 循环
+    - while 循环控制的是层的遍历
+  - for 循环
+    - **for 循环遍历每一层所有的节点**，如果想以层序遍历的方式遍历二叉树并对每一层上的二叉树节点进行操作时，是在 for 循环中进行操作。
+    - for 循环中从队列头中取出一个元素，并判断这个元素的左右子节点是否为空，非空的话，将子节点（下一层元素）加入到队列中。
+  - 如何控制 for 循环中遍历的是当前层的节点而不是下一层的节点？
+    - 变量 `sz` 存储的是一层元素的个数，使之 for 循环遍历的是同一层元素。
+- 题目要求把每一层的元素装在一起。所以我们需要在 while 循环中创建变量 `level` 来存储当前这一层的元素，在 for 循环中添加元素，并在当前层遍历结束之后把 `level` 变量添加到 `result` 变量中。
+
+### 代码 —— 二叉树的层序遍历
+
+* java
+
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        LinkedList<List<Integer>> result = new LinkedList<>();
+        // base case
+        if (root == null) {
+            return result;
+        }
+        Queue<TreeNode> q =  new LinkedList<>();
+        // 将根节点放入
+        q.offer(root);
+
+        // while循环控制层的遍历,从第一层到第二层
+        while (!q.isEmpty()) {
+            // 使用 sz 变量,保证遍历的是该层,而不是下一层
+            int sz = q.size();
+            LinkedList<Integer> level = new LinkedList<>();  // 存储该层的结果
+            // for 循环遍历每一层的所有节点
+            for (int i = 0; i < sz; i++) {
+                TreeNode cur = q.poll();
+                level.addLast(cur.val);
+                if (cur.left != null) {
+                    q.offer(cur.left);
+                }
+                if (cur.right != null) {
+                    q.offer(cur.right);
+                }
+            }
+            // 每一层循环结束后添加
+            result.addLast(level);
+        }
+        return result;
+    }
+}
+```
+

@@ -1,0 +1,56 @@
+## 写在前面
+
+看到题第一眼本来是想用简单for循环遍历，当看到第二个案例，中括号可以嵌套，那么for循环肯定不行，pass掉。
+看到嵌套括号，第一个想法用栈和递归均可解。
+长时间没使用递归了，那就复习一下递归。
+
+## 双百
+
+![image.png](https://pic.leetcode-cn.com/14a0e514a02e4d370d7f18493515a994dffdb16438b094aa6f13e4d2d20a3033-image.png)
+
+## 思路
+
+其实可以采用**分治**的思想，**解析外层括号之前，先解析内层括号**。
+
+- 当我们碰到左括号“\[”时，先解析该括号中的字符串；
+
+- 假如该字符串中存在左括号“\[”,当碰到左括号"\["时，重复上一步骤；假如该字符串中不存在“\[”了，那么下一个碰到的一定是右括号“]”,当碰到右括号“]”,说明以上一个左括号“\[”开头的字符到此结束，只需要记录该字符串然后再乘以“\[”前的数字即可。
+
+## 例子
+
+下面这个图以字符串 **“3\[a2\[c4\[fg]]]”** 为例子，画出了具体的解析过程。
+![image.png](https://pic.leetcode-cn.com/a25da48eee3249b49fdcbb2e8360bd7b9ef45849942dc832456c290845a00d46-image.png)
+
+## 代码：C++
+
+* 
+
+```
+class Solution {
+public:
+string analysis(string s, int& index) {
+    string res;
+    int num = 0;
+    string temp;
+    while (index < s.size()) {
+        if (s[index] >= '0' && s[index] <= '9') {
+            num = 10 * num + s[index] - '0';
+        }
+        else if (s[index] == '[') {
+            temp = analysis(s, ++index);//碰到'[',开始递归
+            while(num-->0) res += temp;
+            num = 0;//num置零
+        }
+        else if (s[index] == ']') break;//碰到']',结束递归
+        else res += s[index];
+        index++;
+    }
+    return res;
+}
+string decodeString(string s) {
+    int index = 0;
+    return analysis(s, index);
+}
+};
+```
+

@@ -1,0 +1,77 @@
+判断一个范围内是否存在峰值的条件，其实题目已经写出来了。
+
+---
+
+——————你可以假设 nums[-1] = nums[n] = -∞ 。——————
+
+还有一个隐藏条件：该题目不存在找不到峰值的情况，即，没有对应的不存在找不到峰值的函数返回值（往常要么返回一个 -1什么的）。
+
+---
+
+一个范围为[left-1,left,···,right,right+1]大小的数组nums，只要满足：
+
+1.数组内相邻元素不相等（即题目中提示里的第三条条件）。
+
+2.nums[left-1]<nums[left] && nums[right]>nums[right+1]
+
+则数组nums内一定存在峰值。
+
+---
+
+回到本题目，已知数组中存在峰值，我们需要用二分法切割出范围更小且存在峰值的区域。
+而我们每次进行一次二分后得到的两个区域中，必定可以通过上面的结论判断出一定存在峰值的那个区域。
+首先，数组的两边是符合结论的第二点的，那么我们只需比较分界点mid 与它相邻点值的大小。
+
+* 
+
+```
+if(nums[mid]>nums[mid+1])
+{
+    //此时，对于左边的区域来说，完全符合结论，所以舍弃右边的区域。
+    right=mid;
+}
+else
+{
+    left=mid+1;
+}
+```
+
+* 
+
+```
+public class Solution {
+    public int FindPeakElement(int[] nums) {
+        int left=0;
+        int right=nums.Length-1;
+
+        while(left<right)
+        {
+            int mid=left+(right-left)/2;
+            //因为这里使用到mid+1,所以left不能等于right,不然可能越界
+            if(nums[mid]>nums[mid+1])
+            {
+                /*
+                这里直接舍弃了[mid+1,right]范围内的元素，并不是里面没有峰值，
+                而是可以肯定[left,mid]范围内一定有峰值。
+
+                下面用反证法来证明：
+                  
+                如果mid左侧（包含mid）范围内没有峰值，则有且只有一个情况：
+                就是[left,mid+1]这个范围内的元素为递增。其他情况下都有可能存在峰值。
+                而nums[mid]>nums[mid+1]不符合以上条件，
+                就可以证明：[left,mid]范围内存在峰值。
+                峰值的极端情况为：left或mid，即全体递增或递减
+                */
+                right=mid;
+            }
+            else
+            {
+                left=mid+1;
+            }
+        }
+        //left每次都是在nums[mid]和nums[mid+1]之间取最大值，而right总取最小值，所以返回left。
+        return left;
+    }
+}
+```
+

@@ -1,0 +1,118 @@
+# 解法一
+
+## 思路和算法
+
+最直观的做法是从左到右遍历数组 $\textit{arr}$ 寻找满足 $\textit{arr}[i] = i$ 的最小下标 $i$，当找到第一个满足 $\textit{arr}[i] = i$ 的下标时即返回 $i$。如果遍历结束之后仍未找到满足 $\textit{arr}[i] = i$ 的下标 $i$，则返回 $-1$。
+
+## 代码
+
+* [sol1-Java]
+
+```Java
+class Solution {
+    public int fixedPoint(int[] arr) {
+        int n = arr.length;
+        for (int i = 0; i < n; i++) {
+            if (arr[i] == i) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+```
+
+* [sol1-C#]
+
+```C#
+public class Solution {
+    public int FixedPoint(int[] arr) {
+        int n = arr.Length;
+        for (int i = 0; i < n; i++) {
+            if (arr[i] == i) {
+                return i;
+            }
+        }
+        return -1;
+    }
+}
+```
+
+## 复杂度分析
+
+- 时间复杂度：$O(n)$，其中 $n$ 是数组 $\textit{arr}$ 的长度。需要遍历数组一次。
+
+- 空间复杂度：$O(1)$。
+
+# 解法二
+
+## 思路和算法
+
+用 $n$ 表示数组 $\textit{arr}$ 的长度。由于数组 $\textit{arr}$ 按升序排序，因此对于任意两个不同下标 $x$ 和 $y$，其中 $x < y$，必有 $\textit{arr}[y] - \textit{arr}[x] \ge y - x$，移向得 $\textit{arr}[y] - y \ge \textit{arr}[x] - x$。
+
+考虑长度为 $n$ 的数组 $\textit{diff}$，对于 $0 \le i < n$，$\textit{diff}[i] = \textit{arr}[i] - i$。当 $\textit{arr}[i] = i$ 时 $\textit{diff}[i] = 0$，对于下标 $j \ne i$，分别考虑 $j < i$ 和 $j > i$ 的情况。
+
+- 当 $j < i$ 时，$\textit{diff}[j] \le \textit{diff}[i]$，因此 $\textit{diff}[j] \le 0$。
+
+- 当 $j > i$ 时，$\textit{diff}[j] \ge \textit{diff}[i]$，因此 $\textit{diff}[j] \ge 0$。
+
+由于数组 $\textit{arr}$ 按升序排序，因此数组 $\textit{diff}$ 按非严格升序排序，寻找满足 $\textit{arr}[i] = i$ 的最小下标 $i$ 等价于寻找满足 $\textit{diff}[i] = 0$ 的最小下标 $i$。可以使用二分查找寻找满足 $\textit{diff}[i] \ge 0$ 的最小下标 $i$，如果 $i < n$ 且 $\textit{diff}[i] = 0$ 则下标 $i$ 即为满足 $\textit{arr}[i] = i$ 的最小下标，否则不存在满足 $\textit{arr}[i] = i$ 的下标。
+
+查找时不需要显性创建数组 $\textit{diff}$，$\textit{diff}[i] \ge 0$ 等价于 $\textit{arr}[i] \ge i$，因此时间复杂度是 $O(\log n)$。
+
+用 $\textit{low}$ 和 $\textit{high}$ 分别表示二分查找的下标范围的下界和上界，初始时 $\textit{low} = 0$，$\textit{high} = n$。每次查找时，取 $\textit{mid}$ 为 $\textit{low}$ 和 $\textit{high}$ 的平均数向下取整，执行如下操作。
+
+- 如果 $\textit{arr}[\textit{mid}] \ge \textit{mid}$，则目标下标小于等于 $\textit{mid}$，因此在下标范围 $[\textit{low}, \textit{mid}]$ 中继续查找。
+
+- 如果 $\textit{arr}[\textit{mid}] < \textit{mid}$，则目标下标大于 $\textit{mid}$，因此在下标范围 $[\textit{mid} + 1, \textit{high}]$ 中继续查找。
+
+当 $\textit{low} = \textit{high}$ 时，查找结束，此时 $\textit{low}$ 即为满足 $\textit{arr}[i] \ge i$ 的最小下标 $i$，当不存在满足 $\textit{arr}[i] \ge i$ 的下标 $i$ 时 $\textit{low} = n$。如果 $\textit{low} < n$ 且 $\textit{arr}[\textit{low}] = \textit{low}$ 则返回 $\textit{low}$，否则返回 $-1$。
+
+## 代码
+
+* [sol2-Java]
+
+```Java
+class Solution {
+    public int fixedPoint(int[] arr) {
+        int n = arr.length;
+        int low = 0, high = n;
+        while (low < high) {
+            int mid = low + (high - low) / 2;
+            if (arr[mid] >= mid) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low < n && arr[low] == low ? low : -1;
+    }
+}
+```
+
+* [sol2-C#]
+
+```C#
+public class Solution {
+    public int FixedPoint(int[] arr) {
+        int n = arr.Length;
+        int low = 0, high = n;
+        while (low < high) {
+            int mid = low + (high - low) / 2;
+            if (arr[mid] >= mid) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return low < n && arr[low] == low ? low : -1;
+    }
+}
+```
+
+## 复杂度分析
+
+- 时间复杂度：$O(\log n)$，其中 $n$ 是数组 $\textit{arr}$ 的长度。二分查找的时间是 $O(\log n)$。
+
+- 空间复杂度：$O(1)$。
+

@@ -1,0 +1,43 @@
+双栈法比较简单，大佬们也讲的很清晰，看了一圈没有C++的递归法，这里主要补充一下递归法。
+
+* 
+
+```
+class Solution {
+public:
+    // 该函数返回最终结果或[]内部的内容
+    pair<string, int> myDecodeString(string s, int i) {  // 这里的i是s的索引，不要与res搞混
+        int k = 0;  // k 为局部变量，记录当前要重复的次数
+        pair<string, int> res;  // res.first是最终结果, res.second在递归中捎带当前索引位置
+        while(i < s.size()) {
+            if(isdigit(s[i])) {
+                k = k * 10 + (s[i] - '0');
+            }
+            else if(isalpha(s[i])) {
+                res.first += s[i];
+            }
+            else if(s[i] == '[') {  // 递归开始标志
+                pair<string, int> tmp = myDecodeString(s, i+1);
+                for(int j=0;j<k;j++) {  // 对[]内的内容重复k次
+                    res.first += tmp.first;
+                }
+                k = 0;
+                i = tmp.second; // 更新索引位置
+            }
+            else if(s[i] == ']') {  // 递归结束， 返回[]中的内容
+                res.second = i;  // 这里不要 +1, 因为递归返回后的函数在最后会执行i++
+                return res;
+            }
+            i++;
+        }
+
+        return res;
+    }
+
+    string decodeString(string s) {
+        pair<string, int> res = myDecodeString(s, 0);
+        return res.first;
+    }
+};
+```
+

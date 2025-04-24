@@ -1,0 +1,31 @@
+### 代码
+
+* javascript
+
+```javascript
+/**
+ * @param {number[]} stones
+ * @return {number[]}
+ */
+var numMovesStonesII = function(stones) {
+    // i -> stones[i]
+    // [1, 8, 10]
+    // [3, 5, 7, 100]
+    let n = stones.length;
+    stones.sort((a,b) => a-b);
+    let min = Infinity;
+    let total = stones[stones.length-1] - stones[0] + 1 - n;
+    let max = total + 1 - Math.min(stones[1] - stones[0], stones[stones.length-1] - stones[stones.length-2]);
+    let cnt = 0, r = 0;
+    for (let l=0; stones[l]+n-1<=stones[stones.length-1]; l++) {
+        while (stones[r] <= stones[l]+n-1) {
+            cnt += 1;
+            r += 1;
+        }
+        min = Math.min(min, stones[r-1] === stones[l]+n-2 ? n-cnt+1 : n-cnt);
+        cnt -= 1;
+    }
+    return [min, max];
+};
+```
+

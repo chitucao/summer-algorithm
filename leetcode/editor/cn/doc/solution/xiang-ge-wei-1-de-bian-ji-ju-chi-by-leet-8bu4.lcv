@@ -1,0 +1,295 @@
+[TOC]
+
+## 解决方案
+
+---
+
+#### 方法 1：一次遍历算法
+
+**概述**
+
+首先，我们要确认字符串的长度不会相差太远。如果长度差了2个或更多字符，那么 `s` 和 `t` 就不可能是一次编辑之差的字符串。
+
+![image.png](https://pic.leetcode.cn/1693384219-vRLVgv-image.png)
+
+接下来，我们假设 `s` 的长度总是短于或等于 `t` 的长度。如果不是这样，人们总是可以调用 `isOneEditDistance(t, s)` 来逆转字符串的顺序。
+现在是时候沿着字符串前进，寻找第一个不同的字符了。
+如果前 `len(s)` 字符没有差异，只有两种可能的情况:
+
+- 字符串是相等的。
+- 字符串是一次编辑之差的距离。
+
+![image.png](https://pic.leetcode.cn/1693384222-IZREMY-image.png)
+
+那么如果存在一个不同的字符，使得 `s[i] != t[i]` 呢？
+- 如果字符串长度相同，为了保持一次编辑之差的距离，_所有_后面的字符应该是相同的。为了验证这一点，人们需要比较 `s` 和 `t` 的子字符串，它们都从 `i + 1` 的字符开始。
+- 如果 `t` 比 `s` 长一个字符，那么额外的字符 `t[i]` 应该是这两个字符串之间的唯一区别。为了验证这一点，人们需要比较一个从 `s` 的 `i` 字符开始的子字符串和一个从 `t` 的 `i + 1` 字符开始的子字符串。
+
+![image.png](https://pic.leetcode.cn/1693823514-FfKvXh-image.png)
+
+**实现**
+
+* [sol1-Java]
+
+```Java
+class Solution {
+ public boolean isOneEditDistance(String s, String t) {
+   int ns = s.length();
+   int nt = t.length();
+
+   // 确保 s 比 t 短。
+   if (ns > nt)
+     return isOneEditDistance(t, s);
+
+   // 如果长度差异大于1，则字符串不是一个编辑距离。
+
+   if (nt - ns > 1)
+     return false;
+
+   for (int i = 0; i < ns; i++)
+     if (s.charAt(i) != t.charAt(i))
+       // 如果字符串具有相同的长度
+       if (ns == nt)
+         return s.substring(i + 1).equals(t.substring(i + 1));
+       // 如果字符串具有不同的长度
+       else
+         return s.substring(i).equals(t.substring(i + 1));
+
+   // 如果在 ns 距离上没有差异，则仅当 t 有多一个字符时，字符串才有一次编辑。
+   return (ns + 1 == nt);
+ }
+}
+```
+
+* [sol1-Python3]
+
+```Python
+class Solution:
+   def isOneEditDistance(self, s: 'str', t: 'str') -> 'bool':
+       ns, nt = len(s), len(t)
+
+       # 确保 s 比 t 短。
+       if ns > nt:
+           return self.isOneEditDistance(t, s)
+
+       # 如果长度差异大于 1，则字符串不是一个编辑距离。
+       if nt - ns > 1:
+           return False
+
+       for i in range(ns):
+           if s[i] != t[i]:
+               # 如果字符串具有相同的长度
+               if ns == nt:
+                   return s[i + 1:] == t[i + 1:]
+               # 如果字符串具有不同的长度
+               else:
+                   return s[i:] == t[i + 1:]
+       
+       # 如果在 ns 距离上没有差异，则仅当 t 有多一个字符时，字符串才有一次编辑。
+       return ns + 1 == nt
+```
+
+* [sol1-C#]
+
+```C#
+public class Solution {
+    public bool IsOneEditDistance(string s, string t) {
+        int m = s.Length, n = t.Length;
+        if (n - m == 1) {
+            return IsOneInsert(s, t);
+        } else if (m - n == 1) {
+            return IsOneInsert(t, s);
+        } else if (m == n) {
+            bool foundDifference = false;
+            for (int i = 0; i < m; i++) {
+                if (s[i] != t[i]) {
+                    if (!foundDifference) {
+                        foundDifference = true;
+                    } else {
+                        return false;
+                    }
+                }
+            }
+            return foundDifference;
+        } else {
+            return false;
+        }
+    }
+
+    public bool IsOneInsert(string shorter, string longer) {
+        int length1 = shorter.Length, length2 = longer.Length;
+        int index1 = 0, index2 = 0;
+        while (index1 < length1 && index2 < length2) {
+            if (shorter[index1] == longer[index2]) {
+                index1++;
+            }
+            index2++;
+            if (index2 - index1 > 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
+```
+
+* [sol1-C++]
+
+```C++
+class Solution {
+public:
+    bool isOneEditDistance(string s, string t) {
+        int m = s.size(), n = t.size();
+        if (n - m == 1) {
+            return isOneInsert(s, t);
+        } else if (m - n == 1) {
+            return isOneInsert(t, s);
+        } else if (m == n) {
+            bool foundDifference = false;
+            for (int i = 0; i < m; i++) {
+                if (s[i] != t[i]) {
+                    if (!foundDifference) {
+                        foundDifference = true;
+                    } else {
+                        return false;
+                    }
+                }
+            }
+            return foundDifference;
+        } else {
+            return false;
+        }
+    }
+
+    bool isOneInsert(string shorter, string longer) {
+        int length1 = shorter.size(), length2 = longer.size();
+        int index1 = 0, index2 = 0;
+        while (index1 < length1 && index2 < length2) {
+            if (shorter[index1] == longer[index2]) {
+                index1++;
+            }
+            index2++;
+            if (index2 - index1 > 1) {
+                return false;
+            }
+        }
+        return true;
+    }
+};
+```
+
+* [sol1-C]
+
+```C
+bool isOneInsert(const char * shorter, const char * longer) {
+    int length1 = strlen(shorter), length2 = strlen(longer);
+    int index1 = 0, index2 = 0;
+    while (index1 < length1 && index2 < length2) {
+        if (shorter[index1] == longer[index2]) {
+            index1++;
+        }
+        index2++;
+        if (index2 - index1 > 1) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool isOneEditDistance(char* s, char* t) {
+    int m = strlen(s), n = strlen(t);
+    if (n - m == 1) {
+        return isOneInsert(s, t);
+    } else if (m - n == 1) {
+        return isOneInsert(t, s);
+    } else if (m == n) {
+        bool foundDifference = false;
+        for (int i = 0; i < m; i++) {
+            if (s[i] != t[i]) {
+                if (!foundDifference) {
+                    foundDifference = true;
+                } else {
+                    return false;
+                }
+            }
+        }
+        return foundDifference;
+    } else {
+        return false;
+    }
+}
+```
+
+* [sol1-Golang]
+
+```go
+func isOneEditDistance(s, t string) bool {
+    m, n := len(s), len(t)
+    if m < n {
+        return isOneEditDistance(t, s)
+    }
+    if m-n > 1 {
+        return false
+    }
+    foundDifference := false
+    for i, ch := range t {
+        if s[i] != byte(ch) {
+            foundDifference = true
+            if m == n {
+                return s[i+1:] == t[i+1:]
+            }
+            return s[i+1:] == t[i:]
+        }
+    }
+    return foundDifference || m-n == 1
+}
+```
+
+* [sol1-JavaScript]
+
+```JavaScript
+var isOneEditDistance = function(s, t) {
+    const m = s.length, n = t.length;
+    if (n - m === 1) {
+        return isOneInsert(s, t);
+    } else if (m - n === 1) {
+        return isOneInsert(t, s);
+    } else if (m === n) {
+        let foundDifference = false;
+        for (let i = 0; i < m; i++) {
+            if (s[i] != t[i]) {
+                if (!foundDifference) {
+                    foundDifference = true;
+                } else {
+                    return false;
+                }
+            }
+        }
+        return foundDifference;
+    } else {
+        return false;
+    }
+}
+
+const isOneInsert = (shorter, longer) => {
+    const length1 = shorter.length, length2 = longer.length;
+    let index1 = 0, index2 = 0;
+    while (index1 < length1 && index2 < length2) {
+        if (shorter[index1] == longer[index2]) {
+            index1++;
+        }
+        index2++;
+        if (index2 - index1 > 1) {
+            return false;
+        }
+    }
+    return true;
+};
+```
+
+**复杂度分析**
+
+* 时间复杂度：在最坏的情况下，当字符串长度相差不大时 `abs(ns - nt) <= 1`，时间复杂度为 $\mathcal{O}(N)$，其中 `N` 是最长字符串中的字符数。在最好的情况下，当字符串长度相差较大时 `abs(ns - nt) > 1`，时间复杂度为 $\mathcal{O}(1)$。
+* 空间复杂度：在 Python 和 Java 中，字符串是不可变的，创建子字符串需要 $\mathcal{O}(N)$ 的空间，因此空间复杂度为 $\mathcal{O}(N)$。
+
+**问题拓展:** [编辑距离](https://leetcode.cn/problems/edit-distance/)

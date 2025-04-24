@@ -1,0 +1,37 @@
+subTreeHelper主要用了对比两棵树是否相同，需要注意的是完全相同，在已经相同的情况下，s还有后续节点也为false
+isSubTree主要用来遍历s，在每个节点为根据的树里查找t
+
+* 
+
+```
+ var isSubtree = function(s, t) {
+  if(!s){
+    return false;
+  }
+  let result = subTreeHelper(s,t);
+  if(result){
+    return true;
+  }
+  return isSubtree(s.left,t) || isSubtree(s.right,t);
+};
+function subTreeHelper(s,t){
+    if(s &&!t){
+      return false;
+    }
+    //两边都没有
+    if(!s&&!t){
+      return true;
+    }
+    //只有一个
+    if(!s||!t){
+      return false;
+    }
+    if(s.val !== t.val){
+      return false;
+    }
+    return subTreeHelper(s.left,t.left) && subTreeHelper(s.right,t.right)
+}
+
+```
+
+[刷题视频](https://xiaochen1024.com/series/6196129fc1553b002e57bef5)

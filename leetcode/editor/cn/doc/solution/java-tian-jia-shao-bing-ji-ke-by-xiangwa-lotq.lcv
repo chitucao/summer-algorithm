@@ -1,0 +1,42 @@
+* 
+
+```
+class Solution {
+    public List<String> findMissingRanges(int[] nums, int lower, int upper) {
+        int n = nums.length;
+        List<String> ans = new ArrayList<>();
+        int[] nums2 = new int[n+2];
+        System.arraycopy(nums, 0, nums2, 1, n);
+        nums2[0] = lower-1; // 添加哨兵
+        nums2[n+1] = upper+1; // 添加哨兵
+
+        // nums为空的情况
+        if (nums2.length == 2) {
+            if (nums2[0]+2 == nums2[1]) ans.add(lower + "");
+            else ans.add(lower + "->" + upper);
+            return ans;
+        }
+
+        // 遍历nums2
+        for (int i = 1; i < n+2; i++) {
+            if (!valid(nums2[i-1], nums2[i])) pinjie(nums2[i-1], nums2[i], ans);
+        }
+
+        return ans;
+    }
+
+    public boolean valid(int l, int r) {
+        if (r-l == 1) return true;
+        return false;
+    }
+
+    public void pinjie(int lower, int upper, List<String> ans) {
+        int l = lower+1, r = upper - 1;
+        String s = "";
+        if (l == r) s = l + "";
+        else s = l + "->" + r;
+        ans.add(s);   
+    }
+}
+```
+

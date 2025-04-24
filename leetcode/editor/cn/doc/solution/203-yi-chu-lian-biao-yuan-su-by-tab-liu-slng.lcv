@@ -1,0 +1,41 @@
+* []
+
+```rust
+impl Solution {
+    pub fn remove_elements(head: Option<Box<ListNode>>, val: i32) -> Option<Box<ListNode>> {
+        let mut root = ListNode { val: 0, next: head };
+        let mut head = &mut root;
+        while let Some(ref mut node) = head.next {
+            if node.val == val {
+                head.next = node.next.take();
+            } else {
+                head = head.next.as_mut()?;
+            }
+        }
+        root.next
+    }
+}
+```
+
+* []
+
+```c
+struct ListNode* removeElements(struct ListNode* head, int val){
+    struct ListNode dummy;
+    struct ListNode *tmp;
+    dummy.next = head;
+    head = &dummy;
+
+    while (head->next) {
+        if (head->next->val == val) {
+            tmp = head->next;
+            head->next = head->next->next;
+            free(tmp);
+        } else {
+            head = head->next;
+        }
+    }
+    return dummy.next;
+}
+```
+

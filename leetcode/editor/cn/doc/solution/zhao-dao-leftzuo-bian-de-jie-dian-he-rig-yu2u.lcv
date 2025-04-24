@@ -1,0 +1,32 @@
+* 
+
+```
+ public ListNode reverseBetween(ListNode head, int left, int right) {   
+        ListNode dummy = new ListNode(0);
+        dummy.next = head;
+        ListNode pre = dummy;
+        for(int i = 1; i < left; i++){
+            pre = pre.next;
+        }  
+        ListNode succ=pre;
+        for(int j=0;j<right-left+2;j++)
+        {
+            succ=succ.next;
+        }
+     ListNode curr=pre.next;
+     int  sum=0;
+     while(sum<right-left+1) 
+     {
+       ListNode next=curr.next;
+       curr.next=succ;
+       succ=curr;
+       curr=next;
+       sum++;
+
+     }
+     pre.next=succ;
+
+ return dummy.next;
+    }
+```
+

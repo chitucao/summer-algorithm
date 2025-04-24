@@ -1,0 +1,21 @@
+确实是较为经典的双指针，左右两个指针指向的数字相互交换，并同时向中间行进，知道遇见彼此
+
+* 
+
+```
+/**
+ * @param {character[]} s
+ * @return {void} Do not return anything, modify s in-place instead.
+ */
+var reverseString = function(s) {
+    let left = 0, right = s.length-1
+    while(left < right){
+        let temp = s[left]
+        s[left] = s[right]
+        s[right] = temp
+        left++
+        right--
+    }
+};
+```
+

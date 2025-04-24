@@ -1,0 +1,38 @@
+### 解题思路
+
+根据其他题解，换个java版本
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    public int[] numMovesStonesII(int[] stones) {
+        Arrays.sort(stones);
+        int n = stones.length;
+        int minMove = n;
+        for (int i = 0, j = 0; j < n; j++) {
+            //当前窗口的大小大于N
+            while (stones[j] - stones[i] + 1 > n) {
+                i++;
+            }
+
+            //当前窗口的石子个数
+            int already_stone = j - i + 1;
+
+            //前n-1个石子的顺序连接，最后一个石子不连续，需要移动2步
+            //比如3,4,5,6,10 我们不能直接将10变成2，而是将3变成8,10变成7来移动
+            if (already_stone == n - 1 && stones[j] - stones[i] + 1 == n - 1) {
+                minMove = Math.min(minMove, 2);
+            } else {
+                minMove = Math.min(minMove, n - already_stone);
+            }
+        }
+        // System.out.println("min=" + minMove);
+        // System.out.println("max=" + Math.max(stones[n - 1] - stones[1] - n + 2, stones[n - 2] - stones[0] - n + 2));
+        return new int[]{minMove, Math.max(stones[n - 1] - stones[1] - n + 2, stones[n - 2] - stones[0] - n + 2)};
+    }
+}
+```
+

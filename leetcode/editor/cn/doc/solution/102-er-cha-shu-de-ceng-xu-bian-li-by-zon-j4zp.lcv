@@ -1,0 +1,45 @@
+### 解题思路
+
+这道题和剑指Offer 32 完全一样，整体就是用栈来维护，用BFS来遍历，只需要在每次新的遍历的时候判断一下当前栈的长度，也就是每一层的节点个数。
+
+### 代码
+
+* golang
+
+```golang
+/**
+ * Definition for a binary tree node.
+ * type TreeNode struct {
+ *     Val int
+ *     Left *TreeNode
+ *     Right *TreeNode
+ * }
+ */
+func levelOrder(root *TreeNode) [][]int {
+    var res [][]int
+    var stack []*TreeNode
+    stack = append(stack, root)
+    for len(stack) != 0 {
+        n := len(stack)
+        var v []int
+        for i := 0;i < n;i ++ {  
+            node := stack[0]
+            stack = stack[1:]
+            if node != nil {
+                v = append(v, node.Val)
+                if node.Left != nil {
+                    stack = append(stack, node.Left)
+                }
+                if node.Right != nil {
+                    stack = append(stack, node.Right)
+                }
+            }
+        }
+        if len(v) > 0 {
+            res = append(res, v)
+        }
+    }
+    return res
+}
+```
+

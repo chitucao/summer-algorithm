@@ -1,0 +1,143 @@
+//给你 k 枚相同的鸡蛋，并可以使用一栋从第 1 层到第 n 层共有 n 层楼的建筑。
+//
+// 已知存在楼层 f ，满足 0 <= f <= n ，任何从 高于 f 的楼层落下的鸡蛋都会碎，从 f 楼层或比它低的楼层落下的鸡蛋都不会破。
+//
+// 每次操作，你可以取一枚没有碎的鸡蛋并把它从任一楼层 x 扔下（满足 1 <= x <= n）。如果鸡蛋碎了，你就不能再次使用它。如果某枚鸡蛋扔下后没有摔碎
+//，则可以在之后的操作中 重复使用 这枚鸡蛋。
+//
+// 请你计算并返回要确定 f 确切的值 的 最小操作次数 是多少？
+//
+// 示例 1：
+//
+//
+//输入：k = 1, n = 2
+//输出：2
+//解释：
+//鸡蛋从 1 楼掉落。如果它碎了，肯定能得出 f = 0 。
+//否则，鸡蛋从 2 楼掉落。如果它碎了，肯定能得出 f = 1 。
+//如果它没碎，那么肯定能得出 f = 2 。
+//因此，在最坏的情况下我们需要移动 2 次以确定 f 是多少。
+//
+//
+// 示例 2：
+//
+//
+//输入：k = 2, n = 6
+//输出：3
+//
+//
+// 示例 3：
+//
+//
+//输入：k = 3, n = 14
+//输出：4
+//
+//
+//
+//
+// 提示：
+//
+//
+// 1 <= k <= 100
+// 1 <= n <= 10⁴
+//
+//
+// Related Topics 数学 二分查找 动态规划 👍 917 👎 0
+
+import java.util.Map;
+import java.util.HashMap;
+
+//leetcode submit region begin(Prohibit modification and deletion)
+
+/**
+ * 解法1：动态规划+二分查找
+ */
+class Solution {
+    public int superEggDrop(int k, int n) {
+        return solution1(k, n);
+    }
+
+    /**
+     * 动态规划+二分查找
+     * 时间复杂度 O(knlogn)
+     * 空间复杂度 O(kn)
+     */
+    Map<Integer, Integer> cache = new HashMap<>();
+
+    public int solution1(int k, int n) {
+        if (cache.containsKey(n * 100 + k)) {
+            return cache.get(n * 100 + k);  // k的最大值才是100，所以可以乘以100后加上k
+        }
+
+        int ans = 0;
+        if (n == 0) {
+            ans = 0;
+        } else if (k == 1) {
+            ans = n;
+        } else {
+            int low = 1;
+            int high = n;
+
+            while (low + 1 < high) {
+                int x = (low + high) / 2;
+                int t1 = solution1(k - 1, x - 1);   // 碎了，鸡蛋少1个，剩下x-1个楼层查找
+                int t2 = solution1(k, n - x);          // 没碎，鸡蛋没有少，排除掉x个楼层
+
+                if (t1 < t2) {
+                    low = x;
+                } else if (t1 > t2) {
+                    high = x;
+                } else {
+                    low = high = x;
+                }
+            }
+            ans = 1 + Math.min(
+                    Math.max(solution1(k - 1, low - 1), solution1(k, n - low)),
+                    Math.max(solution1(k - 1, high - 1), solution1(k, n - high))
+            );
+        }
+        cache.put(n * 100 + k, ans);
+
+        return ans;
+    }
+
+
+    public int solution0(int k, int n) {
+        if (cache.containsKey(n * 100 + k)) {
+            return cache.get(n * 100 + k);
+        }
+
+        int ans = 0;
+        if (n == 0) {
+            return 0;
+        } else if (k == 1) {
+            return n;
+        } else {
+            int low = 1;
+            int high = n;
+            while (low + 1 < n) {
+                int x = (low + high) / 2;
+                int t1 = solution0(k - 1, x - 1);
+                int t2 = solution0(k, n - x);
+
+                if (t1 < t2) {
+                    low = x;
+                } else if (t1 > t2) {
+                    high = x;
+                } else {
+                    low = high = x;
+                }
+
+                ans = 1 + Math.min(
+                        Math.max(solution0(k - 1, low - 1), solution0(k, n - low)),
+                        Math.max(solution0(k - 1, high - 1), solution0(k, n - high))
+                );
+            }
+        }
+
+        cache.put(n * 100 + k, ans);
+
+        return ans;
+    }
+}
+//leetcode submit region end(Prohibit modification and deletion)

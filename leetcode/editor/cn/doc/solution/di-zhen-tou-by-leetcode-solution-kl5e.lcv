@@ -1,0 +1,96 @@
+#### 方法一：模拟
+
+**思路与算法**
+
+有 $n$ 个人站成一排，按从 $1$ 到 $n$ 编号，排在队首的第一个人拿着一个枕头。每秒钟，拿着枕头的人会将枕头传递给队伍中的下一个人。一旦枕头到达队首或队尾，传递方向就会改变，队伍会继续沿相反方向传递枕头。题目要求返回 $\textit{time}$ 秒后拿着枕头的人的编号。
+
+最直接和暴力的思路是直接进行模拟，复杂度为 $O(\textit{time})$，下面我们讨论优化方法。
+
+我们注意到每经过 $2 \times (n - 1)$ 的时间，枕头会被传递回起点，所以我们可以直接用 $\textit{time}$ 对 $2 \times (n - 1)$ 取模求余数。
+
+- 如果 $\textit{time} < n$，枕头没有传递到队尾，传递到 $\textit{time} + 1$。
+- 如果 $\textit{time} \ge n$，枕头已经传递过队尾，传递到 $n - (\textit{time} - (n - 1)) = n \times 2 - \textit{time} - 1$。
+
+最后返回结果即可。
+
+**代码**
+
+* [sol1-C++]
+
+```C++
+class Solution {
+public:
+    int passThePillow(int n, int time) {
+        time %= (n - 1) * 2;
+        return time < n ? time + 1 : n * 2 - time - 1;
+    }
+};
+```
+
+* [sol1-Java]
+
+```Java
+class Solution {
+    public int passThePillow(int n, int time) {
+        time %= (n - 1) * 2;
+        return time < n ? time + 1 : n * 2 - time - 1;
+    }
+}
+```
+
+* [sol1-Python3]
+
+```Python
+class Solution:
+    def passThePillow(self, n: int, time: int) -> int:
+        time %= (n - 1) * 2
+        return time + 1 if time < n else n * 2 - time - 1
+```
+
+* [sol1-JavaScript]
+
+```JavaScript
+var passThePillow = function(n, time) {
+    time %= (n - 1) * 2;
+    return time < n ? time + 1 : n * 2 - time - 1;
+};
+```
+
+* [sol1-Go]
+
+```Go
+func passThePillow(n int, time int) int {
+    time %= (n - 1) * 2;
+    if (time < n) {
+        return time + 1;
+    }
+    return n * 2 - time - 1;
+}
+```
+
+* [sol1-C#]
+
+```C#
+public class Solution {
+    public int PassThePillow(int n, int time) {
+        time %= (n - 1) * 2;
+        return time < n ? time + 1 : n * 2 - time - 1;
+    }
+}
+```
+
+* [sol1-C]
+
+```C
+int passThePillow(int n, int time){
+    time %= (n - 1) * 2;
+    return time < n ? time + 1 : n * 2 - time - 1;
+}
+```
+
+**复杂度分析**
+
+- 时间复杂度：$O(1)$。
+
+- 空间复杂度：$O(1)$。
+

@@ -1,0 +1,52 @@
+### 解题思路
+
+和字典树几乎一样，每一个“字”就是一个路径节点
+
+对于创建路径：
+
+首先遍历path除最后一个路径之外的路径（即父路径），在该次遍历过程中如果中断了则直接返回False，因为父路径必须存在
+
+遍历完，判断最后一个路径是否存在，已存在的话则返回False，否则就可以将value赋给该路径
+
+对于得到路径值：
+
+和传统字典树的遍历方式一致
+
+### 代码
+
+* python3
+
+```python
+class FileSystem:
+
+    def __init__(self):
+        self.files = {}
+
+    def createPath(self, path: str, value: int) -> bool:
+        step = path[1:].split('/')
+        #print(step)
+        cur = self.files
+        for n in step[:-1]:  
+            if n not in cur:  #必须有父路径才可以
+                return False
+                cur[n] = {}
+            cur = cur[n]
+        if step[-1] in cur:
+            return False
+        else:
+            cur[step[-1]] = {}
+            cur = cur[step[-1]]
+            cur['value'] = value
+            return True
+
+    def get(self, path: str) -> int:
+        step = path[1:].split('/')
+        cur = self.files
+        for n in step:
+            if n not in cur:
+                return -1
+            cur = cur[n]
+        return cur['value'] if 'value' in cur else -1
+```
+
+![image.png](https://pic.leetcode-cn.com/1653462695-plVXFQ-image.png)

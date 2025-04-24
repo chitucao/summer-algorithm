@@ -1,0 +1,40 @@
+* 看到有序，并且要求时间复杂度为O(log n)，此时就应该想到二分法。
+* 牢记二分法思想： **根据值（纵轴）关系排除待查找区间（横轴）一半不可能的范围。**
+* 首先要找到旋转点在左边还是在右边，无论旋转点在哪边，总体来说都是有两个递增序列，从中间分割，有一边必定是递增序列，根据这个递增序列，即可使用二分法判断。
+  * 当`nums[mid] >= nums[left]`时，例如：4 5 6 7 0 1 2，第一轮mid指向7，此时左边为递增序列，二分法，判断target的值是否在左边范围内，是的话更新right，否则更新left
+  * 当`nums[mid] < nums[left]`时，例如：6 7 1 2 3 4 5，第一轮mid指向2，此时右边为递增序列，判断target的值是否在右边范围内，是的话更新left，否者更新right
+* 详见代码注释
+
+* java
+
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int left = 0, right = nums.length - 1;
+        while (left <= right){
+            int mid = (left + right) / 2;
+            if (nums[mid] == target) return mid; //找到了，直接返回结果
+            else if (nums[mid] >= nums[left]){ // 此时旋转点x在左边，如例：4 5 6 7 0 1 2
+                // 根据例子，可以看出，当nums[left] <= target < nums[mid]时，target在左边，更新right
+                if (target >= nums[left] && target < nums[mid]){
+                    right = mid - 1;
+                }else{
+                    //否则在右边，更新left
+                    left = mid + 1;
+                }
+            }else{// 此时旋转点x在右边，如例：6 7 1 2 3 4 5
+                // 根据例子，可以看出，当nums[mid] < target <= nums[right]时，target在右边，更新left
+                if (target > nums[mid] && target <= nums[right]){
+                    left = mid + 1;
+                }else{
+                    //否则在左边，更新right
+                    right = mid - 1;
+                }
+            }
+        }
+        //没找到，返回-1
+        return -1;
+    }
+}
+```
+

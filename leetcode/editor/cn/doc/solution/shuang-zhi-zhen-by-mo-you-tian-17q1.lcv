@@ -1,0 +1,86 @@
+### 解题思路
+
+左右指针分别总两端找到找到符合数字或字母的字符进行比较。
+相等继续找下一个，不相等返回false;
+
+### 代码
+
+* java
+
+```java
+class Solution {
+    /**
+     * 给定一个字符串，验证它是否是回文串，只考虑字母和数字字符，可以忽略字母的大小写。
+     */
+    public static boolean isPalindrome(String s) {
+        char a = 'a';//97
+        char z = 'z';//122
+        char A = 'A';//65
+        char Z = 'Z';//90
+        char n0 = '0';//48
+        char n1 = '1';//49
+        char n9 = '9';//57
+
+        int left = 0;
+        int right = s.length() - 1;
+
+        while (left < right) {
+
+            //左坐标
+            while (left < right && !((isazAZ(s.charAt(left))) || isNumber(s.charAt(left)))) {
+                left++;
+            }
+            //右坐标
+            while (left < right && !((isazAZ(s.charAt(right))) || isNumber(s.charAt(right)))) {
+                right--;
+            }
+            int tempL = s.charAt(left);
+            int tempR = s.charAt(right);
+
+            if (isAZ(s.charAt(left))) {
+                tempL = (int) s.charAt(left) + 97 - 65;
+            }
+            if (isAZ(s.charAt(right))) {
+                char r = s.charAt(right);
+                tempR = (int) s.charAt(right) + 97 - 65;
+            }
+            if (tempL != tempR) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+        return true;
+    }
+
+    /**
+     * 判断一个字符是否是英文字符
+     */
+    public static boolean isazAZ(int c) {
+        return isaz(c) || isAZ(c);
+    }
+
+    /**
+     * 判断一个字符是否是大写英文字符
+     */
+    public static boolean isAZ(int c) {
+        return (65 <= c && c <= 90);
+    }
+
+    /**
+     * 判断一个字符是否是小写英文字符
+     */
+    public static boolean isaz(int c) {
+        return (122 >= c && c >= 97);
+    }
+
+
+    /**
+     * 判断一个字符是否是小写英文字符
+     */
+    public static boolean isNumber(int c) {
+        return (57 >= c && c >= 48);
+    }
+}
+```
+

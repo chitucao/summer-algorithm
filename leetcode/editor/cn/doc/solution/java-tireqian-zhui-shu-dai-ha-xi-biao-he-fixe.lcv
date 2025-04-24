@@ -1,0 +1,77 @@
+**解题思路**
+和[https://leetcode-cn.com/problems/implement-trie-prefix-tree/](208. 实现 Trie (前缀树))的最基础版本的前缀树相比，在TrieNode结构中新增count，并在整个方法新增一个哈希表即可完成该题。
+
+接下来解释新增的count和哈希表的作用：
+1. HashMap：当一个word被插入后，最后一个字符标注isWord为真时，我们将这个word加入到hashmap中。这样，当我们需要取某一个单词数量的时候，可以直接根据获取到对应shuliang
+2. count：插入word的时候我们会依次查询已经存在的路径或者是新增TrieNode，这其实就是新增了以当前为prefix的数量。
+
+**代码**
+
+* 
+
+```
+class TrieNode{
+    boolean isWord;
+    TrieNode[] children = new TrieNode[26];
+    int count = 0;
+}
+class Trie {
+    TrieNode root;
+    Map<String, Integer> map;
+    public Trie() {
+        root = new TrieNode();
+        map = new HashMap<>();
+    }
+    
+    public void insert(String word) {
+        TrieNode node = root;
+        for(int i = 0; i < word.length(); i++){
+            int index = word.charAt(i) - 'a';
+            if(node.children[index] == null){
+                node.children[index] = new TrieNode();
+            }
+            // 以下两行不能更换顺序
+            node = node.children[index];
+            node.count++;
+        }
+        node.isWord = true;
+        map.put(word, map.getOrDefault(word, 0) + 1);
+    }
+    
+    public int countWordsEqualTo(String word) {
+        return map.getOrDefault(word, 0);
+    }
+    
+    public int countWordsStartingWith(String prefix) {
+        TrieNode node = root;
+        for(int i = 0; i < prefix.length(); i++){
+            int index = prefix.charAt(i) - 'a';
+            if(node.children[index] == null){
+                return 0;
+            }
+            node = node.children[index];
+        }
+        return node.count;
+    }
+
+    public void erase(String word) {
+        TrieNode node = root;
+        if(map.getOrDefault(word, 0) == 0){
+            return;
+        } else{
+            map.put(word, map.get(word) - 1);
+        }
+
+        for(int i = 0; i < word.length(); i++){
+            int index = word.charAt(i) - 'a';
+            if(node.children[index] != null){
+                node.children[index].count--;
+            }
+            node = node.children[index];
+        }
+        node.isWord = false;
+    }
+
+}
+```
+

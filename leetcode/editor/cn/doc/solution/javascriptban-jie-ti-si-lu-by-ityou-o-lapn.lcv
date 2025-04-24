@@ -1,0 +1,45 @@
+[详细刷题视频合集](https://xiaochen1024.com/series/6196129fc1553b002e57bef5/6196208ec1553b002e57bef6)      
+[刷题笔记](https://xiaochen1024.com/courseware/60b4f11ab1aa91002eb53b18)
+
+* 
+
+```
+
+var MapSum = function() {
+//创建一个空对象
+    this.obj = {}
+};
+
+/** 
+ * @param {string} key 
+ * @param {number} val
+ * @return {void}
+ */
+MapSum.prototype.insert = function(key, val) {
+//新增键值对
+    this.obj[key] = val
+    return null
+};
+
+/** 
+ * @param {string} prefix
+ * @return {number}
+ */
+MapSum.prototype.sum = function(prefix) {
+//保留prefix的长度，在遍历时截取key的前缀
+    let temp = prefix.length // 前缀的长度
+//初始化累加值
+    let itemSum = 0
+//遍历
+    for(let key in (this.obj)){
+//根据prefix的长度去截取key值
+        let item = key.slice(0 , temp)
+        if( item == prefix ){//截取的字符串与prefix相同
+            itemSum += (this.obj)[key]
+        }
+    }
+    return itemSum
+};
+
+```
+
