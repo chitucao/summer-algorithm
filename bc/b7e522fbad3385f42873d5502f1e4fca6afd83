@@ -1,0 +1,786 @@
+src/test/java/top/chitucao/summerframework/algorithm/FenwickTreeTests.java
+  s_c669c21fab852f::t_954d14c80026dc 3-7,23,27-80,82-87,90
+doc/nowcoder-top200-leetcode.md
+  s_c669c21fab852f::t_0d59dcca0e768c 5-7,9,11,13-100,102-122,125,128-132,134-137,139-149,151-152,156-170,172-186,189-219,221-226
+  s_c669c21fab852f::t_a442a349d4414a 12,101,123-124,126-127,133,138,150,153-155,171,187-188,220
+  s_c669c21fab852f::t_215e6c7535fb65 1-4,8,10
+doc/interview-microsoft-zoom.md
+  s_c669c21fab852f::t_d84febc357880e 10,12,30,32-33,35,37-38,40-41,43,45-46,61,63-64,66-67,70,76,80,82,107-108,111,113-118,120-121,123,125-131,134-140,142-143,159,196,198,228
+  s_c669c21fab852f::t_5e6fc96eace024 1-9,11,13-29,31,34,36,39,42,44,47-60,62,65,68-69,71-75,77-79,81,83-106,109-110,112,119,122,124,132-133,141,144-158,160-195,197,199-227,229-238
+leetcode/editor/cn/[18]四数之和.java
+  h_46f82bbb3feb3f 55,69-70,74-75,78,83,88,91,106
+leetcode/editor/cn/[1469]寻找所有的独生节点.java
+  h_46f82bbb3feb3f 68-69,71-73,84,88,90-93,97,102-104,109,112,114,118,122-128,132-138,140-141
+  s_1a7279560bb55a::t_fb866e4ddbf6ca 70
+  s_1a7279560bb55a::t_5de8911ad1df83 98
+  s_1a7279560bb55a::t_5edb262776bc3c 77,81,83,86,94-96,110-111,113,115-117,119-121,142
+  s_1a7279560bb55a::t_feafda67c8b122 130
+  s_1a7279560bb55a::t_42bb5756de2eb1 100
+  s_1a7279560bb55a::t_2ad0f9a83d4468 105
+  s_1a7279560bb55a::t_baec041a089908 107
+  s_1a7279560bb55a::t_5ded25c68e47de 106
+  s_1a7279560bb55a::t_cf4885632bdc5a 108
+  s_1a7279560bb55a::t_d7008b6f668945 101
+  s_1a7279560bb55a::t_bfbcfe06fc1946 78-80
+  s_1a7279560bb55a::t_7ad6ef4293868d 82
+  s_1a7279560bb55a::t_fefa2fbb80a637 99
+  s_1a7279560bb55a::t_a88917175ace43 143-144
+  h_46f82bbb3feb3f 1-67,74-76,85,87,89,129,131,139
+"leetcode/editor/cn/[117]填充每个节点的下一个右侧节点指针 II.java"
+  h_46f82bbb3feb3f 1-86
+leetcode/editor/cn/[1470]重新排列数组.java
+  h_46f82bbb3feb3f 1-57
+leetcode/editor/cn/[134]加油站.java
+  h_46f82bbb3feb3f 51-54
+leetcode/editor/cn/[290]单词规律.java
+  s_1a7279560bb55a::t_4cf78910436daf 83
+  s_1a7279560bb55a::t_f3108573582fb7 81
+  h_46f82bbb3feb3f 46-48,52,54-64,67-76,78-80,82,84,86,88,90,92-101
+  s_1a7279560bb55a::t_5b8af6d12ea78f 53,102
+  s_1a7279560bb55a::t_1da7feb9222d24 66
+  s_1a7279560bb55a::t_5e46ab9a8ea311 89
+  s_1a7279560bb55a::t_64f1ebfcff9c78 103-104
+  h_46f82bbb3feb3f 1-45,49-51,65,77,85,87,91
+leetcode/editor/cn/[201]数字范围按位与.java
+  h_46f82bbb3feb3f 42-57,59,65,67-68,70
+  s_6c8f0915c70a58::t_e667b732f20ae3 41,60,62-64,66,69,71
+  s_6c8f0915c70a58::t_fa4f1a94a6e52e 58
+  s_6c8f0915c70a58::t_d5be7ff5cf75e7 40
+  s_6c8f0915c70a58::t_60802be75065d8 61
+  s_6c8f0915c70a58::t_8bacd149a3c7ac 37-39
+  s_6c8f0915c70a58::t_2a73659939821f 72-74
+  h_46f82bbb3feb3f 1-36
+src/main/java/top/chitucao/summerframework/algorithm/fenwicktree/FenwickTree.java
+  s_c669c21fab852f::t_29a94c142db132 4-7,14-19,22-27,30-36,39-44,47
+leetcode/editor/cn/[270]最接近的二叉搜索树值.java
+  s_3cdb772a5bdd3d::t_b152c7b8c8cdad 91,95-96,98,122
+  s_3cdb772a5bdd3d::t_56e1edeedaa5b5 138
+  s_3cdb772a5bdd3d::t_dda079a2395cf2 80
+  s_3cdb772a5bdd3d::t_161ad7c369b6db 103
+  s_3cdb772a5bdd3d::t_4978dbd85f5f2f 119
+  s_3cdb772a5bdd3d::t_f43615d94aa5c4 110
+  s_3cdb772a5bdd3d::t_e3bd2fac85793d 142
+  s_3cdb772a5bdd3d::t_94119adae414de 71
+  s_3cdb772a5bdd3d::t_1ebcc62a2a0fbe 105
+  s_3cdb772a5bdd3d::t_d53a9818395ee6 72
+  h_46f82bbb3feb3f 57-67,79,81,86-90,92-94,97,100-102,106-107,111-118,120-121,123-136,139-141,143-146
+  s_3cdb772a5bdd3d::t_5cb82e630f8e31 55
+  s_3cdb772a5bdd3d::t_c9d80012aca59e 49
+  s_3cdb772a5bdd3d::t_6d9a53df381246 56,147
+  s_3cdb772a5bdd3d::t_2d20282d34ef50 104
+  s_3cdb772a5bdd3d::t_ae0be665c82e4f 46-48
+  s_3cdb772a5bdd3d::t_1065e54250ef70 50-54
+  s_3cdb772a5bdd3d::t_93a5827608faf4 148-149
+  h_46f82bbb3feb3f 1-45,68-70,73-78,82-85,99,108-109,137
+leetcode/editor/cn/[15]三数之和.java
+  h_46f82bbb3feb3f 39,108,120,125,127,130,135,137
+  h_46f82bbb3feb3f 66,82,91,123,142
+leetcode/editor/cn/[1417]重新格式化字符串.java
+  h_46f82bbb3feb3f 56,58-67,71-85,87,89-95,97-100
+  s_1a7279560bb55a::t_65fa6a1fd5f2a6 70
+  h_46f82bbb3feb3f 57,68-69,86,88
+"leetcode/editor/cn/[142]环形链表 II.java"
+  h_46f82bbb3feb3f 161-180,185-189,191
+  s_2c7bfed94cfaa4::t_df4ee8a2095759 142-157
+leetcode/editor/cn/[2309]兼具大小写的最好英文字母.java
+  s_cb573a24786f24::t_8be06e7d1d1957 55,73
+  s_c0f85f05845eb3::t_83ecc2094bd12e 54
+  h_46f82bbb3feb3f 49,57-61,63-72,74,80-90,92-93,95
+  h_46f82bbb3feb3f 47-48,50,56,62,75-79,91
+leetcode/editor/cn/[91]解码方法.java
+  h_46f82bbb3feb3f 62-66,69-99,101-126,128
+  h_46f82bbb3feb3f 100
+src/main/java/top/chitucao/summerframework/algorithm/binarysearchtree/DefaultBST.java
+  s_c0f85f05845eb3::t_51b04e9bc84974 104
+  s_c0f85f05845eb3::t_d039314ea817e0 107
+  s_c0f85f05845eb3::t_48b045e63efd82 132
+  s_c0f85f05845eb3::t_16275696bd5551 105
+  s_c0f85f05845eb3::t_4f8b7944878b93 106
+  s_c0f85f05845eb3::t_c7f79ccf19c090 110
+  s_c0f85f05845eb3::t_493c3ccd4d1a6f 136
+  s_c0f85f05845eb3::t_a54a895170350c 139
+  s_c0f85f05845eb3::t_39ab440c1aa860 99
+  s_c0f85f05845eb3::t_2059a5c01dd8fa 127
+  s_c0f85f05845eb3::t_2703bac40a8472 141
+  s_c0f85f05845eb3::t_7bc82baf350a50 138
+  s_c0f85f05845eb3::t_7eef24639e8fe1 94
+  s_c0f85f05845eb3::t_7659c0b9ab1f97 98
+  s_c0f85f05845eb3::t_ce82ab0bc51eaa 131
+leetcode/editor/cn/[141]环形链表.java
+  h_46f82bbb3feb3f 163,168,171-172
+  h_46f82bbb3feb3f 96
+doc/leetcode-algo200.md
+  s_c669c21fab852f::t_e5595e66b6c7a8 1-217
+src/main/java/top/chitucao/summerframework/algorithm/fenwicktree/DefaultFenwickTree.java
+  s_c669c21fab852f::t_73256f7a639fab 3-4,6-40,47,49-50,53-63,65,68-72,78-80,85-87,92-98,103-105,109-142,147-155,158,160
+leetcode/editor/cn/[263]丑数.java
+  s_3cdb772a5bdd3d::t_3e65c961a72b4e 46,64
+  h_46f82bbb3feb3f 45,47-63
+  s_3cdb772a5bdd3d::t_a49bd9ed209654 65-66
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/[258]各位相加.java
+  h_46f82bbb3feb3f 36-38,42,44-50,52,57-59
+  s_30d71c3344d5be::t_8125ffd14092a9 54-55
+  s_30d71c3344d5be::t_9f99182f048063 43,60
+  s_30d71c3344d5be::t_53b0bf7c813469 61-62
+  h_46f82bbb3feb3f 1-35,39-41,51,53,56
+leetcode/editor/cn/[106]从中序与后序遍历序列构造二叉树.java
+  h_46f82bbb3feb3f 1-100
+leetcode/editor/cn/[73]矩阵置零.java
+  h_46f82bbb3feb3f 45-49,53,55-156,158-179
+  h_46f82bbb3feb3f 54,157
+src/test/java/top/chitucao/summerframework/util/CollectionUtil.java
+  h_46f82bbb3feb3f 1-20
+leetcode/editor/cn/[1]两数之和.java
+  h_46f82bbb3feb3f 47-48,189,191-193
+  h_46f82bbb3feb3f 49
+leetcode/editor/cn/[116]填充每个节点的下一个右侧节点指针.java
+  h_46f82bbb3feb3f 85-89
+leetcode/editor/cn/[94]二叉树的中序遍历.java
+  s_3cdb772a5bdd3d::t_741ac5d8dc16a0 148
+  h_46f82bbb3feb3f 110,124,128,134
+  s_3cdb772a5bdd3d::t_fd169c168ecc06 125-126
+  s_3cdb772a5bdd3d::t_6dfe5b3f018302 112-113
+  s_3cdb772a5bdd3d::t_014f565ab026c6 115
+  s_3cdb772a5bdd3d::t_69703ffa9d092c 114
+  s_3cdb772a5bdd3d::t_b9f08b4e28d1ee 147
+  h_46f82bbb3feb3f 111
+leetcode/editor/cn/[415]字符串相加.java
+  h_46f82bbb3feb3f 48,54,56,62,68,79,83-93
+  s_6c8f0915c70a58::t_cce35904a1aa4a 67
+  s_6c8f0915c70a58::t_3476e9d96e64a2 82
+  h_46f82bbb3feb3f 77-78,80-81,94
+src/main/java/top/chitucao/summerframework/algorithm/linkedlist/DefaultLinkedList.java
+  h_46f82bbb3feb3f 3-4,15-22
+leetcode/editor/cn/[1394]找出数组中的幸运数.java
+  h_46f82bbb3feb3f 56-58,62,64-81
+  s_1a7279560bb55a::t_9a553bcc1dc1d4 63,82
+  s_1a7279560bb55a::t_7bc4bb37ac9ea7 83-84
+  h_46f82bbb3feb3f 1-55,59-61
+doc/leetcode-todo.md
+  s_c669c21fab852f::t_e3a32da9cc1456 1-2,4,6-7,74
+  s_c669c21fab852f::t_3125274ac3f97f 3,5,8-73,75-268
+leetcode/editor/cn/[124]二叉树中的最大路径和.java
+  h_46f82bbb3feb3f 58,86,90
+  h_46f82bbb3feb3f 94,100-101,103-104
+doc/leetcode-hot100.md
+  s_c669c21fab852f::t_e5595e66b6c7a8 1-110
+"leetcode/editor/cn/[168]Excel 表列名称.java"
+  h_46f82bbb3feb3f 56-58,62,64-74,77-78,80
+  s_30d71c3344d5be::t_610c015b8d861d 63,81
+  s_30d71c3344d5be::t_944c87d1738ce1 82-83
+  h_46f82bbb3feb3f 1-55,59-61,75-76,79
+leetcode/editor/cn/[584]寻找用户推荐人.java
+  h_46f82bbb3feb3f 35
+  s_1a7279560bb55a::t_855a157fd463e3 36
+  h_46f82bbb3feb3f 34
+doc/leetcode-top-interview.md
+  s_c669c21fab852f::t_e5595e66b6c7a8 1-155
+leetcode/editor/cn/[228]汇总区间.java
+  h_46f82bbb3feb3f 57,60-74,77,80,82-84
+  s_3cdb772a5bdd3d::t_d4958b9c0c4cb0 79
+  h_46f82bbb3feb3f 51-53,58,75-76,78,81
+"leetcode/editor/cn/[219]存在重复元素 II.java"
+  s_30d71c3344d5be::t_494cb62a5b6772 64
+  s_30d71c3344d5be::t_39908221f1c29e 66,68,73
+  s_30d71c3344d5be::t_29914bd891bf41 75,77,82,86-87
+  s_30d71c3344d5be::t_804b43513b7c13 46,88
+  h_46f82bbb3feb3f 39-40,45,47-52,54-63,65,67,69-72,74,76,78-81,83-85
+  s_30d71c3344d5be::t_b822e6a27921e4 89-90
+  h_46f82bbb3feb3f 1-38,41-44,53
+leetcode/editor/cn/[1029]两地调度.java
+  s_f184c3ce4321a1::t_053092f2772f84 1-57
+leetcode/editor/cn/[1095]山脉数组中查找目标值.java
+  s_f184c3ce4321a1::t_a461ff5ff287b3 1-75
+leetcode/editor/cn/[109]有序链表转换二叉搜索树.java
+  s_3a45d2aa576f24::t_dda2e018ec172f 1-65
+"leetcode/editor/cn/[1142]查询近 30 天活跃用户数 II.java"
+  s_3a45d2aa576f24::t_f921dcc43d5cc0 1-62
+"leetcode/editor/cn/[1406]石子游戏 III.java"
+  s_f184c3ce4321a1::t_eaafc8270854ae 1-62
+"leetcode/editor/cn/[1871]跳跃游戏 VII.java"
+  s_f184c3ce4321a1::t_601fe7c83bc00c 1-50
+leetcode/editor/cn/[2187]完成旅途的最少时间.java
+  s_f184c3ce4321a1::t_d6b3de6b77c49d 1-52
+leetcode/editor/cn/[2321]拼接数组的最大分数.java
+  s_3a45d2aa576f24::t_b1305024db8ae5 1-68
+leetcode/editor/cn/[252]会议室.java
+  s_f184c3ce4321a1::t_b44748013d9d41 1-42
+leetcode/editor/cn/[273]整数转换英文表示.java
+  s_f184c3ce4321a1::t_a7651ae1b91d7d 1-43
+leetcode/editor/cn/[2779]数组的最大美丽值.java
+  s_3a45d2aa576f24::t_01d9003dc2e6b0 1-59
+leetcode/editor/cn/[306]累加数.java
+  s_f184c3ce4321a1::t_371a56848bdf05 1-48
+"leetcode/editor/cn/[3633]最早完成陆地和水上游乐设施的时间 I.java"
+  s_f184c3ce4321a1::t_54229789f6b279 1-128
+leetcode/editor/cn/[389]找不同.java
+  s_f184c3ce4321a1::t_047f8698b7a440 1-43
+leetcode/editor/cn/[404]左叶子之和.java
+  s_3a45d2aa576f24::t_d913a896d2f609 1-57
+"leetcode/editor/cn/[407]接雨水 II.java"
+  s_f184c3ce4321a1::t_9d93b91c0cb751 1-46
+"leetcode/editor/cn/[428]序列化和反序列化 N 叉树.java"
+  s_f184c3ce4321a1::t_af63e0e7fd8de5 1-99
+"leetcode/editor/cn/[470]用 Rand7() 实现 Rand10().java"
+  s_3a45d2aa576f24::t_da24c537ac9373 1-64
+"leetcode/editor/cn/[485]最大连续 1 的个数.java"
+  s_f184c3ce4321a1::t_be0a478015c32f 1-38
+leetcode/editor/cn/[486]预测赢家.java
+  s_f184c3ce4321a1::t_4ee7e4439374dd 1-69
+leetcode/editor/cn/[701]二叉搜索树中的插入操作.java
+  s_3a45d2aa576f24::t_2a97dd2e64a0fa 1-67
+leetcode/editor/cn/[706]设计哈希映射.java
+  s_f184c3ce4321a1::t_8a565308dfd4a3 1-75
+leetcode/editor/cn/[752]打开转盘锁.java
+  s_3a45d2aa576f24::t_11e56e92df278c 1-61
+leetcode/editor/cn/[797]所有可能的路径.java
+  s_3a45d2aa576f24::t_928c7c32863850 1-50
+leetcode/editor/cn/[875]爱吃香蕉的珂珂.java
+  s_3a45d2aa576f24::t_ea68351aee69e7 1-70
+leetcode/editor/cn/[907]子数组的最小值之和.java
+  s_f184c3ce4321a1::t_759f1dbe33943c 1-43
+"leetcode/editor/cn/[974]和可被 K 整除的子数组.java"
+  s_3a45d2aa576f24::t_7c90cb6db11b5f 1-43
+leetcode/editor/cn/doc/content/[1029]两地调度.md
+  s_f184c3ce4321a1::t_8ae6a8fdf8c133 1-46
+leetcode/editor/cn/doc/content/[1095]山脉数组中查找目标值.md
+  s_f184c3ce4321a1::t_82f711232c1c86 1-56
+leetcode/editor/cn/doc/content/[109]有序链表转换二叉搜索树.md
+  s_3a45d2aa576f24::t_01ed79a4f584d3 1-31
+"leetcode/editor/cn/doc/content/[1142]查询近 30 天活跃用户数 II.md"
+  s_3a45d2aa576f24::t_39dd1622ea4048 1-57
+"leetcode/editor/cn/doc/content/[1406]石子游戏 III.md"
+  s_f184c3ce4321a1::t_9f293d191b0477 1-50
+"leetcode/editor/cn/doc/content/[1871]跳跃游戏 VII.md"
+  s_f184c3ce4321a1::t_38a67aeac13c14 1-40
+leetcode/editor/cn/doc/content/[2187]完成旅途的最少时间.md
+  s_f184c3ce4321a1::t_bd2ef4cce8cb1f 1-41
+leetcode/editor/cn/doc/content/[2321]拼接数组的最大分数.md
+  s_3a45d2aa576f24::t_73eb78d7967d8d 1-55
+leetcode/editor/cn/doc/content/[252]会议室.md
+  s_f184c3ce4321a1::t_16cefa295cb639 1-33
+leetcode/editor/cn/doc/content/[273]整数转换英文表示.md
+  s_f184c3ce4321a1::t_45c589f7269bef 1-34
+leetcode/editor/cn/doc/content/[2779]数组的最大美丽值.md
+  s_3a45d2aa576f24::t_7fd49beb1eec1b 1-50
+leetcode/editor/cn/doc/content/[306]累加数.md
+  s_f184c3ce4321a1::t_83c94766178fa1 1-39
+"leetcode/editor/cn/doc/content/[3633]最早完成陆地和水上游乐设施的时间 I.md"
+  s_f184c3ce4321a1::t_0e02499ab90b73 1-112
+leetcode/editor/cn/doc/content/[389]找不同.md
+  s_f184c3ce4321a1::t_619abe0762a81b 1-34
+leetcode/editor/cn/doc/content/[404]左叶子之和.md
+  s_3a45d2aa576f24::t_04b63872d2f1ec 1-33
+"leetcode/editor/cn/doc/content/[407]接雨水 II.md"
+  s_f184c3ce4321a1::t_802cbe7ec3fed4 1-37
+"leetcode/editor/cn/doc/content/[428]序列化和反序列化 N 叉树.md"
+  s_f184c3ce4321a1::t_d0393abeeb7e4d 1-57
+"leetcode/editor/cn/doc/content/[470]用 Rand7() 实现 Rand10().md"
+  s_3a45d2aa576f24::t_62480788b31a38 1-50
+"leetcode/editor/cn/doc/content/[485]最大连续 1 的个数.md"
+  s_f184c3ce4321a1::t_8f20a6bcb0a989 1-29
+leetcode/editor/cn/doc/content/[486]预测赢家.md
+  s_f184c3ce4321a1::t_06731058c2fd32 1-58
+leetcode/editor/cn/doc/content/[701]二叉搜索树中的插入操作.md
+  s_3a45d2aa576f24::t_5e6b3b4a9e92bf 1-42
+leetcode/editor/cn/doc/content/[706]设计哈希映射.md
+  s_f184c3ce4321a1::t_889138bd07c1cc 1-44
+leetcode/editor/cn/doc/content/[752]打开转盘锁.md
+  s_3a45d2aa576f24::t_74ffbd3e6e2214 1-50
+leetcode/editor/cn/doc/content/[797]所有可能的路径.md
+  s_3a45d2aa576f24::t_a829a1315ba757 1-41
+leetcode/editor/cn/doc/content/[875]爱吃香蕉的珂珂.md
+  s_3a45d2aa576f24::t_4587a93467eec2 1-60
+leetcode/editor/cn/doc/content/[907]子数组的最小值之和.md
+  s_f184c3ce4321a1::t_bab8c09b4cd086 1-34
+"leetcode/editor/cn/doc/content/[974]和可被 K 整除的子数组.md"
+  s_3a45d2aa576f24::t_eedc383f770883 1-34
+.vscode/settings.json
+  s_c669c21fab852f::t_4117f23ebcfc11 1-3
+leetcode/editor/cn/[222]完全二叉树的节点个数.java
+  s_49d7265de5f301::t_6a2dc627c6608e 1-67
+leetcode/editor/cn/doc/content/[222]完全二叉树的节点个数.md
+  s_49d7265de5f301::t_fa94aac345fedf 1-42
+.cursor/rules/kc-autopilot.mdc
+  h_46f82bbb3feb3f 1-292
+.cursor/rules/kc-chat.mdc
+  h_46f82bbb3feb3f 1-288
+leetcode/editor/cn/[1013]将数组分成和相等的三个部分.java
+  h_46f82bbb3feb3f 1-50
+leetcode/editor/cn/[1060]有序数组中的缺失元素.java
+  h_46f82bbb3feb3f 1-55
+leetcode/editor/cn/[1074]元素和为目标值的子矩阵数量.java
+  h_46f82bbb3feb3f 1-56
+"leetcode/editor/cn/[1141]查询近 30 天活跃用户数 I.java"
+  h_46f82bbb3feb3f 1-64
+leetcode/editor/cn/[1154]一年中的第几天.java
+  h_46f82bbb3feb3f 1-38
+leetcode/editor/cn/[115]不同的子序列.java
+  h_46f82bbb3feb3f 1-50
+"leetcode/editor/cn/[1304]和为零的 N 个不同整数.java"
+  h_46f82bbb3feb3f 1-41
+leetcode/editor/cn/[133]克隆图.java
+  h_46f82bbb3feb3f 1-98
+"leetcode/editor/cn/[137]只出现一次的数字 II.java"
+  h_46f82bbb3feb3f 1-40
+leetcode/editor/cn/[1438]绝对差不超过限制的最长连续子数组.java
+  h_46f82bbb3feb3f 1-80
+"leetcode/editor/cn/[1497]检查数组对是否可以被 k 整除.java"
+  h_46f82bbb3feb3f 1-54
+leetcode/editor/cn/[1519]子树中标签相同的节点数.java
+  h_46f82bbb3feb3f 1-69
+"leetcode/editor/cn/[1531]压缩字符串 II.java"
+  h_46f82bbb3feb3f 1-52
+"leetcode/editor/cn/[1563]石子游戏 V.java"
+  h_46f82bbb3feb3f 1-56
+leetcode/editor/cn/[1642]可以到达的最远建筑.java
+  h_46f82bbb3feb3f 1-62
+leetcode/editor/cn/[174]地下城游戏.java
+  h_46f82bbb3feb3f 1-53
+leetcode/editor/cn/[1823]找出游戏的获胜者.java
+  h_46f82bbb3feb3f 1-63
+leetcode/editor/cn/[187]重复的DNA序列.java
+  h_46f82bbb3feb3f 1-45
+"leetcode/editor/cn/[188]买卖股票的最佳时机 IV.java"
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/[1983]范围和相等的最宽索引对.java
+  h_46f82bbb3feb3f 1-63
+leetcode/editor/cn/[206]反转链表.java
+  h_46f82bbb3feb3f 57-65,74-116,119,125,127-129,133-171,174,177,179-180,196-197,199-201,203-229,232
+leetcode/editor/cn/[223]矩形面积.java
+  h_46f82bbb3feb3f 1-48
+"leetcode/editor/cn/[274]H 指数.java"
+  h_46f82bbb3feb3f 1-42
+leetcode/editor/cn/[282]给表达式添加运算符.java
+  h_46f82bbb3feb3f 1-53
+"leetcode/editor/cn/[308]二维区域和检索 - 矩阵可修改.java"
+  h_46f82bbb3feb3f 1-80
+leetcode/editor/cn/[309]买卖股票的最佳时机含冷冻期.java
+  h_46f82bbb3feb3f 1-45
+leetcode/editor/cn/[311]稀疏矩阵的乘法.java
+  h_46f82bbb3feb3f 1-43
+leetcode/editor/cn/[3186]施咒的最大总伤害.java
+  h_46f82bbb3feb3f 1-56
+"leetcode/editor/cn/[325]和等于 k 的最长子数组长度.java"
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/[333]最大二叉搜索子树.java
+  h_46f82bbb3feb3f 1-71
+"leetcode/editor/cn/[3349]检测相邻递增子数组 I.java"
+  h_46f82bbb3feb3f 1-87
+leetcode/editor/cn/[3411]最长乘积等价子数组.java
+  h_46f82bbb3feb3f 1-69
+leetcode/editor/cn/[343]整数拆分.java
+  h_46f82bbb3feb3f 1-38
+leetcode/editor/cn/[345]反转字符串中的元音字母.java
+  h_46f82bbb3feb3f 1-47
+leetcode/editor/cn/[354]俄罗斯套娃信封问题.java
+  h_46f82bbb3feb3f 1-43
+leetcode/editor/cn/[362]敲击计数器.java
+  h_46f82bbb3feb3f 1-76
+leetcode/editor/cn/[365]水壶问题.java
+  h_46f82bbb3feb3f 1-60
+leetcode/editor/cn/[367]有效的完全平方数.java
+  h_46f82bbb3feb3f 1-42
+leetcode/editor/cn/[369]给单链表加一.java
+  h_46f82bbb3feb3f 1-52
+leetcode/editor/cn/[383]赎金信.java
+  h_46f82bbb3feb3f 1-48
+leetcode/editor/cn/[419]棋盘上的战舰.java
+  h_46f82bbb3feb3f 1-47
+leetcode/editor/cn/[427]建立四叉树.java
+  h_46f82bbb3feb3f 1-134
+leetcode/editor/cn/[433]最小基因变化.java
+  h_46f82bbb3feb3f 1-62
+leetcode/editor/cn/[442]数组中重复的数据.java
+  h_46f82bbb3feb3f 1-49
+leetcode/editor/cn/[452]用最少数量的箭引爆气球.java
+  h_46f82bbb3feb3f 1-56
+leetcode/editor/cn/[497]非重叠矩形中的随机点.java
+  h_46f82bbb3feb3f 1-75
+leetcode/editor/cn/[502]IPO.java
+  h_46f82bbb3feb3f 1-57
+"leetcode/editor/cn/[510]二叉搜索树中的中序后继 II.java"
+  h_46f82bbb3feb3f 1-70
+leetcode/editor/cn/[513]找树左下角的值.java
+  h_46f82bbb3feb3f 1-59
+leetcode/editor/cn/[516]最长回文子序列.java
+  h_46f82bbb3feb3f 1-41
+"leetcode/editor/cn/[52]N 皇后 II.java"
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/[530]二叉搜索树的最小绝对差.java
+  h_46f82bbb3feb3f 1-59
+"leetcode/editor/cn/[596]至少 5 名学生的课.java"
+  h_46f82bbb3feb3f 1-57
+leetcode/editor/cn/[60]排列序列.java
+  h_46f82bbb3feb3f 1-57
+leetcode/editor/cn/[628]三个数的最大乘积.java
+  h_46f82bbb3feb3f 1-48
+leetcode/editor/cn/[637]二叉树的层平均值.java
+  h_46f82bbb3feb3f 1-60
+"leetcode/editor/cn/[63]不同路径 II.java"
+  h_46f82bbb3feb3f 1-50
+leetcode/editor/cn/[662]二叉树最大宽度.java
+  h_46f82bbb3feb3f 1-74
+"leetcode/editor/cn/[679]24 点游戏.java"
+  h_46f82bbb3feb3f 1-64
+leetcode/editor/cn/[68]文本左右对齐.java
+  h_46f82bbb3feb3f 1-86
+leetcode/editor/cn/[694]不同岛屿的数量.java
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/[759]员工空闲时间.java
+  h_46f82bbb3feb3f 1-69
+leetcode/editor/cn/[767]重构字符串.java
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/[785]判断二分图.java
+  h_46f82bbb3feb3f 1-56
+leetcode/editor/cn/[848]字母移位.java
+  h_46f82bbb3feb3f 1-55
+"leetcode/editor/cn/[863]二叉树中所有距离为 K 的结点.java"
+  h_46f82bbb3feb3f 1-60
+leetcode/editor/cn/[909]蛇梯棋.java
+  h_46f82bbb3feb3f 1-76
+"leetcode/editor/cn/[92]反转链表 II.java"
+  h_46f82bbb3feb3f 49-57,66-94,100-102,106,108,113,115,120,139-171,177,183-190,196-213,215-216,218-221,223-232,234-241,243-251,256,258-260,262-269,272,274-284,286,289
+leetcode/editor/cn/[986]区间列表的交集.java
+  h_46f82bbb3feb3f 1-63
+"leetcode/editor/cn/[992]K 个不同整数的子数组.java"
+  h_46f82bbb3feb3f 1-47
+"leetcode/editor/cn/[LCR 115]序列重建.java"
+  h_46f82bbb3feb3f 1-78
+"leetcode/editor/cn/[LCR 133]位 1 的个数.java"
+  h_46f82bbb3feb3f 1-62
+leetcode/editor/cn/doc/content/[1013]将数组分成和相等的三个部分.md
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/doc/content/[1060]有序数组中的缺失元素.md
+  h_46f82bbb3feb3f 1-46
+leetcode/editor/cn/doc/content/[106]从中序与后序遍历序列构造二叉树.md
+  h_46f82bbb3feb3f 1-33
+leetcode/editor/cn/doc/content/[1074]元素和为目标值的子矩阵数量.md
+  h_46f82bbb3feb3f 1-45
+"leetcode/editor/cn/doc/content/[1141]查询近 30 天活跃用户数 I.md"
+  h_46f82bbb3feb3f 1-59
+leetcode/editor/cn/doc/content/[1154]一年中的第几天.md
+  h_46f82bbb3feb3f 1-29
+leetcode/editor/cn/doc/content/[115]不同的子序列.md
+  h_46f82bbb3feb3f 1-41
+"leetcode/editor/cn/doc/content/[117]填充每个节点的下一个右侧节点指针 II.md"
+  h_46f82bbb3feb3f 1-50
+"leetcode/editor/cn/doc/content/[1304]和为零的 N 个不同整数.md"
+  h_46f82bbb3feb3f 1-32
+leetcode/editor/cn/doc/content/[133]克隆图.md
+  h_46f82bbb3feb3f 1-68
+"leetcode/editor/cn/doc/content/[137]只出现一次的数字 II.md"
+  h_46f82bbb3feb3f 1-31
+leetcode/editor/cn/doc/content/[1394]找出数组中的幸运数.md
+  h_46f82bbb3feb3f 1-54
+leetcode/editor/cn/doc/content/[1438]绝对差不超过限制的最长连续子数组.md
+  h_46f82bbb3feb3f 1-71
+leetcode/editor/cn/doc/content/[1469]寻找所有的独生节点.md
+  h_46f82bbb3feb3f 1-50
+leetcode/editor/cn/doc/content/[1470]重新排列数组.md
+  h_46f82bbb3feb3f 1-36
+"leetcode/editor/cn/doc/content/[1497]检查数组对是否可以被 k 整除.md"
+  h_46f82bbb3feb3f 1-45
+leetcode/editor/cn/doc/content/[1519]子树中标签相同的节点数.md
+  h_46f82bbb3feb3f 1-58
+"leetcode/editor/cn/doc/content/[1531]压缩字符串 II.md"
+  h_46f82bbb3feb3f 1-41
+"leetcode/editor/cn/doc/content/[1563]石子游戏 V.md"
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/doc/content/[1642]可以到达的最远建筑.md
+  h_46f82bbb3feb3f 1-53
+"leetcode/editor/cn/doc/content/[168]Excel 表列名称.md"
+  h_46f82bbb3feb3f 1-54
+leetcode/editor/cn/doc/content/[174]地下城游戏.md
+  h_46f82bbb3feb3f 1-51
+leetcode/editor/cn/doc/content/[1823]找出游戏的获胜者.md
+  h_46f82bbb3feb3f 1-53
+leetcode/editor/cn/doc/content/[187]重复的DNA序列.md
+  h_46f82bbb3feb3f 1-36
+"leetcode/editor/cn/doc/content/[188]买卖股票的最佳时机 IV.md"
+  h_46f82bbb3feb3f 1-34
+leetcode/editor/cn/doc/content/[1983]范围和相等的最宽索引对.md
+  h_46f82bbb3feb3f 1-53
+leetcode/editor/cn/doc/content/[201]数字范围按位与.md
+  h_46f82bbb3feb3f 1-34
+"leetcode/editor/cn/doc/content/[219]存在重复元素 II.md"
+  h_46f82bbb3feb3f 1-35
+leetcode/editor/cn/doc/content/[223]矩形面积.md
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/doc/content/[258]各位相加.md
+  h_46f82bbb3feb3f 1-34
+leetcode/editor/cn/doc/content/[263]丑数.md
+  h_46f82bbb3feb3f 1-37
+leetcode/editor/cn/doc/content/[270]最接近的二叉搜索树值.md
+  h_46f82bbb3feb3f 1-29
+"leetcode/editor/cn/doc/content/[274]H 指数.md"
+  h_46f82bbb3feb3f 1-32
+leetcode/editor/cn/doc/content/[282]给表达式添加运算符.md
+  h_46f82bbb3feb3f 1-43
+leetcode/editor/cn/doc/content/[290]单词规律.md
+  h_46f82bbb3feb3f 1-44
+"leetcode/editor/cn/doc/content/[308]二维区域和检索 - 矩阵可修改.md"
+  h_46f82bbb3feb3f 1-52
+leetcode/editor/cn/doc/content/[309]买卖股票的最佳时机含冷冻期.md
+  h_46f82bbb3feb3f 1-36
+leetcode/editor/cn/doc/content/[311]稀疏矩阵的乘法.md
+  h_46f82bbb3feb3f 1-33
+leetcode/editor/cn/doc/content/[3186]施咒的最大总伤害.md
+  h_46f82bbb3feb3f 1-46
+"leetcode/editor/cn/doc/content/[325]和等于 k 的最长子数组长度.md"
+  h_46f82bbb3feb3f 1-30
+leetcode/editor/cn/doc/content/[333]最大二叉搜索子树.md
+  h_46f82bbb3feb3f 1-47
+"leetcode/editor/cn/doc/content/[3349]检测相邻递增子数组 I.md"
+  h_46f82bbb3feb3f 1-48
+leetcode/editor/cn/doc/content/[3411]最长乘积等价子数组.md
+  h_46f82bbb3feb3f 1-59
+leetcode/editor/cn/doc/content/[343]整数拆分.md
+  h_46f82bbb3feb3f 1-29
+leetcode/editor/cn/doc/content/[345]反转字符串中的元音字母.md
+  h_46f82bbb3feb3f 1-38
+leetcode/editor/cn/doc/content/[354]俄罗斯套娃信封问题.md
+  h_46f82bbb3feb3f 1-34
+leetcode/editor/cn/doc/content/[362]敲击计数器.md
+  h_46f82bbb3feb3f 1-49
+leetcode/editor/cn/doc/content/[365]水壶问题.md
+  h_46f82bbb3feb3f 1-51
+leetcode/editor/cn/doc/content/[367]有效的完全平方数.md
+  h_46f82bbb3feb3f 1-33
+leetcode/editor/cn/doc/content/[369]给单链表加一.md
+  h_46f82bbb3feb3f 1-33
+leetcode/editor/cn/doc/content/[383]赎金信.md
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/doc/content/[419]棋盘上的战舰.md
+  h_46f82bbb3feb3f 1-36
+leetcode/editor/cn/doc/content/[427]建立四叉树.md
+  h_46f82bbb3feb3f 1-79
+leetcode/editor/cn/doc/content/[433]最小基因变化.md
+  h_46f82bbb3feb3f 1-50
+leetcode/editor/cn/doc/content/[442]数组中重复的数据.md
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/doc/content/[452]用最少数量的箭引爆气球.md
+  h_46f82bbb3feb3f 1-45
+leetcode/editor/cn/doc/content/[497]非重叠矩形中的随机点.md
+  h_46f82bbb3feb3f 1-53
+leetcode/editor/cn/doc/content/[502]IPO.md
+  h_46f82bbb3feb3f 1-47
+"leetcode/editor/cn/doc/content/[510]二叉搜索树中的中序后继 II.md"
+  h_46f82bbb3feb3f 1-51
+leetcode/editor/cn/doc/content/[513]找树左下角的值.md
+  h_46f82bbb3feb3f 1-35
+leetcode/editor/cn/doc/content/[516]最长回文子序列.md
+  h_46f82bbb3feb3f 1-32
+"leetcode/editor/cn/doc/content/[52]N 皇后 II.md"
+  h_46f82bbb3feb3f 1-35
+leetcode/editor/cn/doc/content/[530]二叉搜索树的最小绝对差.md
+  h_46f82bbb3feb3f 1-34
+"leetcode/editor/cn/doc/content/[596]至少 5 名学生的课.md"
+  h_46f82bbb3feb3f 1-54
+leetcode/editor/cn/doc/content/[60]排列序列.md
+  h_46f82bbb3feb3f 1-48
+leetcode/editor/cn/doc/content/[628]三个数的最大乘积.md
+  h_46f82bbb3feb3f 1-39
+leetcode/editor/cn/doc/content/[637]二叉树的层平均值.md
+  h_46f82bbb3feb3f 1-36
+"leetcode/editor/cn/doc/content/[63]不同路径 II.md"
+  h_46f82bbb3feb3f 1-40
+leetcode/editor/cn/doc/content/[662]二叉树最大宽度.md
+  h_46f82bbb3feb3f 1-49
+"leetcode/editor/cn/doc/content/[679]24 点游戏.md"
+  h_46f82bbb3feb3f 1-54
+leetcode/editor/cn/doc/content/[68]文本左右对齐.md
+  h_46f82bbb3feb3f 1-73
+leetcode/editor/cn/doc/content/[694]不同岛屿的数量.md
+  h_46f82bbb3feb3f 1-35
+leetcode/editor/cn/doc/content/[759]员工空闲时间.md
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/doc/content/[767]重构字符串.md
+  h_46f82bbb3feb3f 1-30
+leetcode/editor/cn/doc/content/[785]判断二分图.md
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/doc/content/[848]字母移位.md
+  h_46f82bbb3feb3f 1-46
+"leetcode/editor/cn/doc/content/[863]二叉树中所有距离为 K 的结点.md"
+  h_46f82bbb3feb3f 1-41
+leetcode/editor/cn/doc/content/[909]蛇梯棋.md
+  h_46f82bbb3feb3f 1-62
+leetcode/editor/cn/doc/content/[986]区间列表的交集.md
+  h_46f82bbb3feb3f 1-52
+"leetcode/editor/cn/doc/content/[992]K 个不同整数的子数组.md"
+  h_46f82bbb3feb3f 1-38
+"leetcode/editor/cn/doc/content/[LCR 115]序列重建.md"
+  h_46f82bbb3feb3f 1-66
+"leetcode/editor/cn/doc/content/[LCR 133]位 1 的个数.md"
+  h_46f82bbb3feb3f 1-51
+leetcode/editor/cn/doc/solution/1469-xun-zhao-suo-you-de-du-sheng-jie-di-cnqr.lcv
+  h_46f82bbb3feb3f 1-152
+leetcode/editor/cn/doc/solution/acm-xuan-shou-tu-jie-leetcode-cong-zhong-0d72.lcv
+  h_46f82bbb3feb3f 1-274
+leetcode/editor/cn/doc/solution/by-nehzil-krsl.lcv
+  h_46f82bbb3feb3f 1-96
+leetcode/editor/cn/doc/solution/chou-shu-by-leetcode-solution-fazd.lcv
+  h_46f82bbb3feb3f 1-121
+leetcode/editor/cn/doc/solution/cong-zhong-xu-yu-hou-xu-bian-li-xu-lie-gou-zao-14.lcv
+  h_46f82bbb3feb3f 1-582
+leetcode/editor/cn/doc/solution/cun-zai-zhong-fu-yuan-su-ii-by-leetcode-kluvk.lcv
+  h_46f82bbb3feb3f 1-453
+leetcode/editor/cn/doc/solution/dan-ci-gui-lu-by-leetcode-solution-6vqv.lcv
+  h_46f82bbb3feb3f 1-148
+leetcode/editor/cn/doc/solution/gong-shui-san-xie-gen-ju-shu-ju-fan-wei-ug3dd.lcv
+  h_46f82bbb3feb3f 1-187
+leetcode/editor/cn/doc/solution/hou-xu-bian-li-python-dai-ma-java-dai-ma-by-liwe-2.lcv
+  h_46f82bbb3feb3f 1-51
+leetcode/editor/cn/doc/solution/hui-zong-qu-jian-by-leetcode-solution-6zrs.lcv
+  h_46f82bbb3feb3f 1-140
+leetcode/editor/cn/doc/solution/java-dfs-by-zanyjoker.lcv
+  h_46f82bbb3feb3f 1-51
+leetcode/editor/cn/doc/solution/java-dfs-he-bfs-san-chong-fang-fa-by-hey-t0ci.lcv
+  h_46f82bbb3feb3f 1-79
+leetcode/editor/cn/doc/solution/java-hou-xu-zhong-xu-by-qiumg-r29i.lcv
+  h_46f82bbb3feb3f 1-42
+leetcode/editor/cn/doc/solution/jian-ce-xiang-lin-di-zeng-zi-shu-zu-i-by-njbb.lcv
+  h_46f82bbb3feb3f 1-212
+leetcode/editor/cn/doc/solution/jian-ju-da-xiao-xie-de-zui-hao-ying-wen-o5u2s.lcv
+  h_46f82bbb3feb3f 1-270
+leetcode/editor/cn/doc/solution/jie-ma-fang-fa-by-leetcode-solution-p8np.lcv
+  h_46f82bbb3feb3f 1-292
+leetcode/editor/cn/doc/solution/ju-zhen-zhi-ling-by-leetcode-solution-9ll7.lcv
+  h_46f82bbb3feb3f 1-723
+leetcode/editor/cn/doc/solution/liang-chong-fang-fa-chuang-jian-xin-shu-0has3.lcv
+  h_46f82bbb3feb3f 1-411
+leetcode/editor/cn/doc/solution/ling-shen-ke-hou-qian-xu-bian-li-by-zhi-2f71p.lcv
+  h_46f82bbb3feb3f 1-4
+leetcode/editor/cn/doc/solution/on-yi-ci-bian-li-pythonjavacgo-by-endles-qg0s.lcv
+  h_46f82bbb3feb3f 1
+leetcode/editor/cn/doc/solution/shi-zhou-de-zui-da-zong-shang-hai-by-lee-e2kq.lcv
+  h_46f82bbb3feb3f 1-334
+leetcode/editor/cn/doc/solution/shou-hua-tu-jie-cong-zhong-xu-yu-hou-xu-bian-li-xu.lcv
+  h_46f82bbb3feb3f 1-44
+leetcode/editor/cn/doc/solution/shu-zi-fan-wei-an-wei-yu-by-leetcode-solution.lcv
+  h_46f82bbb3feb3f 1-236
+leetcode/editor/cn/doc/solution/tong-ji-wan-quan-zi-shu-zu-de-shu-mu-by-ysvhb.lcv
+  h_46f82bbb3feb3f 1-370
+leetcode/editor/cn/doc/solution/tong-ji-zui-da-zu-de-shu-mu-by-leetcode-solution.lcv
+  h_46f82bbb3feb3f 1-281
+leetcode/editor/cn/doc/solution/xuan-zhuan-zi-fu-chuan-by-leetcode-solut-4hlp.lcv
+  h_46f82bbb3feb3f 1-262
+leetcode/editor/cn/doc/solution/xun-zhao-yong-hu-tui-jian-ren-by-leetcode.lcv
+  h_46f82bbb3feb3f 1-46
+leetcode/editor/cn/doc/solution/yi-bu-bu-you-hua-cong-omn-dao-o1-kong-ji-fdgt.lcv
+  h_46f82bbb3feb3f 1-1111
+leetcode/editor/cn/doc/solution/yi-xing-yi-zhu-shi-cong-hou-wang-qian-le-6d4x.lcv
+  h_46f82bbb3feb3f 1-198
+leetcode/editor/cn/doc/solution/zhao-chu-shu-zu-zhong-de-xing-yun-shu-by-leetcode.lcv
+  h_46f82bbb3feb3f 1-241
+leetcode/editor/cn/doc/solution/zhong-xin-ge-shi-hua-zi-fu-chuan-by-leet-lgqx.lcv
+  h_46f82bbb3feb3f 1-239
+leetcode/editor/cn/doc/solution/zhong-xin-pai-lie-shu-zu-by-leetcode-sol-1eps.lcv
+  h_46f82bbb3feb3f 1-114
+leetcode/editor/cn/doc/solution/zui-jie-jin-de-er-cha-sou-suo-shu-zhi-by-z1ft.lcv
+  h_46f82bbb3feb3f 1-706
+leetcode/editor/en/doc/solution/count-complete-subarrays-in-an-array.lcv
+  h_46f82bbb3feb3f 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "bcb7e522fbad3385f42873d5502f1e4fca6afd83",
+  "prompts": {},
+  "humans": {
+    "h_46f82bbb3feb3f": {
+      "author": "chitucao <2469589812@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_1a7279560bb55a": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1792463988558",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_2c7bfed94cfaa4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c49df15-87fc-4124-888d-7aa07037077d",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_30d71c3344d5be": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1787899195833",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_3a45d2aa576f24": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be30b0a0-d0ba-473f-8a59-cbfb1626c276",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_3cdb772a5bdd3d": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1789453771203",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_49d7265de5f301": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "27d26fd0-b68d-4c12-98ca-55c3f7bb5134",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_6c8f0915c70a58": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1795411224879",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_c0f85f05845eb3": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1794447919199",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_c669c21fab852f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "205b5ff6-8a2f-446f-ac61-0ea7de94db8f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_cb573a24786f24": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1792740590961",
+        "model": "unknown"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    },
+    "s_f184c3ce4321a1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cc97daaa-a9a7-4fb1-bce0-b97766860810",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "chitucao <2469589812@qq.com>"
+    }
+  }
+}
