@@ -1,5 +1,7 @@
 package top.chitucao.summerframework.algorithm.linkedlist;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -9,6 +11,14 @@ import java.util.Objects;
  * @version Id: DefaultLinkedList.java, v 0.1 2025-04-23 14:49 chitucao Exp $$
  */
 public class DefaultLinkedList<E> implements LinkedList<E> {
+
+//    static {
+//        Map<Integer, Integer> map = new HashMap();
+//
+//        for (Map.Entry<Integer, Integer> integerIntegerEntry : map.entrySet()) {
+//
+//        }
+//    }
 
     public Node<E> hair;
     public int     size;

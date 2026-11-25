@@ -42,10 +42,141 @@
 //
 // Related Topics 数组 哈希表 矩阵 👍 823 👎 0
 
-
+/**
+ * 解法1：两个标记数组
+ * 解法2：复用上边和左边数组+两个标记变量
+ * 解法3：复用上边和左边数组+一个标记变量 PF
+ */
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public void setZeroes(int[][] matrix) {
+        solution3(matrix);
+    }
+
+    /**
+     * 两个标记数组
+     * 时间复杂度 O(mn)  两次遍历
+     * 空间复杂度 O(m+n)
+     */
+    public void solution1(int[][] matrix) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+        boolean[] rows = new boolean[m];
+        boolean[] cols = new boolean[n];
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (matrix[i][j] == 0) {
+                    rows[i] = true;
+                    cols[j] = true;
+                }
+            }
+        }
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (rows[i] || cols[j]) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+
+    }
+
+    /**
+    * 复用上边和左边数组+两个标记变量
+    * 时间复杂度 O(mn)
+    * 空间复杂度 O(1)
+    */
+    public void solution2(int[][] matrix) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        boolean row0Flag = false;
+        boolean col0Flag = false;
+
+        for (int i = 0; i < m; i++) {
+            if (matrix[i][0] == 0) {
+                col0Flag = true;
+            }
+        }
+
+        for (int j = 0; j < n; j++) {
+            if (matrix[0][j] == 0) {
+                row0Flag = true;
+            }
+        }
+
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                if (matrix[i][j] == 0) {
+                    matrix[i][0] = matrix[0][j] = 0;
+                }
+            }
+        }
+
+        for (int i = 1; i < m; i++) {
+            for (int j = 1; j < n; j++) {
+                if (matrix[i][0] == 0 || matrix[0][j] == 0) {
+                    matrix[i][j] = 0;
+                }
+            }
+        }
+
+        if (col0Flag) {
+            for (int i = 0; i < m; i++) {
+                matrix[i][0] = 0;
+            }
+        }
+
+        if (row0Flag) {
+            for (int j = 0; j < n; j++) {
+                matrix[0][j] = 0;
+            }
+        }
+
+    }
+
+    /**
+    * 复用上边和左边数组+1个标记变量
+    * 时间复杂度 O(mn)
+    * 空间复杂度 O(1)
+    */
+    public void solution3(int[][] matrix) {
+        int m = matrix.length;
+        int n = matrix[0].length;
+
+        // 这里需要单独维护一个col0Flag是因为，matrix[0][0] == 0 不能区分是行包含0还是列包含0
+        boolean col0Flag = false;
+
+        for (int i = 0; i < m; i++) {
+
+            // 注意这个要提前，如果先走下面的，会导致判断的值之前呗下面改过了
+            if (matrix[i][0] == 0) {
+                col0Flag = true;
+            }
+
+            for (int j = 1; j < n; j++) {
+                if (matrix[i][j] == 0) {
+                    matrix[i][0] = matrix[0][j] = 0;
+                }
+            }
+
+        }
+
+        // 注意这里要遍历到==0
+        for (int i = m - 1; i >= 0; i--) {
+            for (int j = 1; j < n; j++) {
+                // 所以最终第一行是通过这里判断的 也就是matrix[0][0]
+                if (matrix[i][0] == 0 || matrix[0][j] == 0) {
+                    matrix[i][j] = 0;
+                }
+            }
+            // 遍历完了，还没有处理第一列，第一列是通过col0Flag判断的
+            if (col0Flag) {
+                matrix[i][0] = 0;
+            }
+        }
 
     }
 }

@@ -58,11 +58,74 @@
 //
 // Related Topics 字符串 动态规划 👍 1293 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
+
+/**
+ * 解法1：动态规划数组
+ * 解法2：动态规划三变量
+ */
 class Solution {
     public int numDecodings(String s) {
+        return solution2(s);
+    }
 
+    /**
+     * 动态规划数组
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(n)
+     *
+     * 初始化 f[0] = 1 ,f[n+1]
+     * 转移方程  贡献
+     * -1.自身单独编码，s.charAt[i-1] != 0，f[i] += f[i-1]
+     * -2.和前一位一起编码 s.charAt[i-2] != 0 && s.charAt[i-2] * 10 + s.charAt[i-1] <= 26  f[i] += f[i-2]
+     */
+    public int solution1(String s) {
+        int n = s.length();
+        int[] f = new int[n + 1];
+        f[0] = 1;
+
+        for (int i = 1; i <= n; i++) {
+            // 单独编码
+            if (s.charAt(i - 1) != '0') {
+                f[i] += f[i - 1];
+            }
+            // 和前一位一起编码
+            if (i > 1 && s.charAt(i - 2) != '0' && ((s.charAt(i - 2) - '0') * 10 + (s.charAt(i - 1) - '0') <= 26)) {
+                f[i] += f[i - 2];
+            }
+        }
+
+        return f[n];
+    }
+
+    /**
+    * 动态规划三变量
+    *
+    * 时间复杂度 O(n)
+    * 空间复杂度 O(1)
+    * 
+    * #思路
+    * 其实只和前两个状态有关
+    */
+    public int solution2(String s) {
+        int n = s.length();
+        int prev2 = 1;
+        int prev1 = s.charAt(0) == '0' ? 0 : 1;
+
+        for (int i = 1; i <= n; i++) {
+            int current = 0;
+            if (s.charAt(i - 1) != '0') {
+                current += prev1;
+            }
+            if (i > 1 && s.charAt(i - 2) != '0' && ((s.charAt(i - 2) - '0') * 10 + s.charAt(i - 1) - '0') <= 26) {
+                current += prev2;
+            }
+
+            prev2 = prev1;
+            prev1 = current;
+        }
+
+        return prev1;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

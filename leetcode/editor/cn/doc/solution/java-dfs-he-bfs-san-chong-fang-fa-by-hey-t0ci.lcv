@@ -1,0 +1,79 @@
+DFS  方法一： 超过时间复杂度100%
+
+* 
+
+```
+public static List<Integer> result = new ArrayList();
+ public static void getNodes(TreeNode root) {
+      if (root == null || (root.left == null && root.right == null)) {//空或者叶子节点（递归中止条件）
+           return;
+      }
+      // 独生节点添加
+      if (root.left != null && root.right == null) result.add(root.left.val);
+      if (root.left == null && root.right != null) result.add(root.right.val);
+            if (root.left != null) getNodes(root.left);
+      if (root.right != null) getNodes(root.right);
+ }
+  public static List<Integer> getLonelyNodes(TreeNode root) {
+      getNodes(root);
+      return result;
+ }
+```
+
+DFS  方法二： 超过时间复杂度30%
+
+* 
+
+```
+ public static List<Integer> getLonelyNodes2(TreeNode root) {
+      List<Integer> ans = new ArrayList();
+      if (root == null || (root.left == null && root.right == null)) {//空或者叶子节点（递归中止条件）
+           return ans;
+      }
+      // 独生节点添加
+      if (root.left != null && root.right == null) ans.add(root.left.val);
+      if (root.left == null && root.right != null) ans.add(root.right.val);
+            List<Integer> l = getLonelyNodes(root.left);
+      List<Integer> r = getLonelyNodes(root.right);
+      ans.addAll(l);
+      ans.addAll(r);
+      return ans;
+}
+```
+
+方法二因为不断的将一个集合添加到另一个集合中，所以时间复杂度慢了很多
+
+BFS  方法三： 时间复杂度超过30%
+
+* 
+
+```
+	public static List<Integer> getLonelyNodes1(TreeNode root) {
+        if (root == null) return new ArrayList();
+        Queue<TreeNode> queue = new LinkedList();
+//        if (root.left != null) queue.offer(root.left);
+//        if (root.right != null) queue.offer(root.right);
+        queue.offer(root);
+        List<Integer> result = new ArrayList();
+        while (!queue.isEmpty()) {
+        	int size = queue.size();
+        	for(int i = 0; i < size; i++) {
+        		TreeNode poll = queue.poll();
+        		if ((poll.left == null && poll.right != null)) {
+        			result.add(poll.right.val);
+        		}
+        		if ((poll.left != null && poll.right == null)) {
+        			result.add(poll.left.val);
+        		}
+        		if (poll.left != null) {
+        			queue.offer(poll.left);
+        		}
+        		if (poll.right != null) {
+        			queue.offer(poll.right);
+        		}
+        	}
+        }
+        return result;
+    }
+```
+

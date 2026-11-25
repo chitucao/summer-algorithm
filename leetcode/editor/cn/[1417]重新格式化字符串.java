@@ -50,11 +50,54 @@
 //
 // Related Topics 字符串 👍 87 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public String reformat(String s) {
+        return solution1(s);
+    }
 
+    /**
+     * 计数+奇偶双指针+交换
+     *
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(n)   有些语言字符串是可变的，那么这里是O(1)
+     */
+    public String solution1(String s) {
+        int n = s.length();
+        int sumDigit = 0;
+
+        char[] arr = s.toCharArray();
+        for (char ch : arr) {
+            if (Character.isDigit(ch)) {
+                sumDigit++;
+            }
+        }
+        int sumAlpha = n - sumDigit;
+
+        // 减枝 相差大于1不符合条件
+        if (Math.abs(sumDigit - sumAlpha) > 1) {
+            return "";
+        }
+
+        // 偶数位置是否放数字
+        boolean isDightOnEven = sumDigit >= sumAlpha;
+        for (int i = 0, j = 1; i < n; i += 2) {
+            // 当偶数位置不是数字时
+            if (Character.isDigit(arr[i]) != isDightOnEven) {
+                // 遍历奇数位置，知道找到一个数字
+                while (Character.isDigit(arr[j]) != isDightOnEven) {
+                    j += 2;
+                }
+                swap(arr, i, j);
+            }
+        }
+        return new String(arr);
+    }
+
+    private void swap(char[] arr, int i, int j) {
+        char ch = arr[i];
+        arr[i] = arr[j];
+        arr[j] = ch;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

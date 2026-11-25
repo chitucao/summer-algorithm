@@ -44,11 +44,55 @@
 //
 // Related Topics 哈希表 字符串 枚举 👍 40 👎 0
 
-
+/**
+ * 解法1：哈希集合
+ * 解法2：位运算  PF
+ */
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public String greatestLetter(String s) {
+        return solution2(s);
+    }
 
+    /**
+     * 哈希集合
+     * 时间复杂度 O(n)   两次遍历
+     * 空间复杂度 O(n)
+     */
+    public String solution1(String s) {
+        HashSet<Character> set = new HashSet();
+        for (char ch : s.toCharArray()) {
+            set.add(ch);
+        }
+        for (int i = 25; i >= 0; i--) {
+            if (set.contains((char) ('a' + i)) && set.contains((char) ('A' + i))) {
+                return String.valueOf((char) ('A' + i));
+            }
+        }
+        return "";
+    }
+
+    /**
+     * 位运算
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(1)
+     */
+    public String solution2(String s) {
+        int low = 0, high = 0;
+        for (char ch : s.toCharArray()) {
+            if (Character.isLowerCase(ch)) {
+                low |= 1 << ch - 'a';
+            } else {
+                high |= 1 << ch - 'A';
+            }
+        }
+        for (int i = 25; i >= 0; i--) {
+            if ((low & high & (1 << i)) != 0) {
+                return String.valueOf((char) ('A' + i));
+            }
+        }
+
+        return "";
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

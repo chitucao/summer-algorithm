@@ -56,7 +56,6 @@
 //
 // Related Topics 树 深度优先搜索 广度优先搜索 链表 二叉树 👍 927 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /*
 // Definition for a Node.
@@ -83,7 +82,11 @@ class Node {
 
 class Solution {
     public Node connect(Node root) {
-        
+
+    }
+
+    public Node solution1(Node root) {
+
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

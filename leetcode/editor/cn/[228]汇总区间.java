@@ -48,11 +48,40 @@
 //
 // Related Topics 数组 👍 354 👎 0
 
-
+/**
+ * 解法1：双指针一次遍历
+ */
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public List<String> summaryRanges(int[] nums) {
+        return solution1(nums);
+    }
 
+    /**
+     * 双指针一次遍历
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(1)
+     */
+    public List<String> solution1(int[] nums) {
+        List<String> result = new ArrayList();
+        int n = nums.length;
+        int i = 0;
+        while (i < n) {
+            int low = i;
+            i++;
+            while (i < n && nums[i] == nums[i - 1] + 1) {
+                i++;
+            }
+            int high = i - 1;
+            StringBuilder sb = new StringBuilder();
+            sb.append(String.valueOf(nums[low]));
+            if (low < high) {
+                sb.append("->");
+                sb.append(String.valueOf(nums[high]));
+            }
+            result.add(sb.toString());
+        }
+        return result;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

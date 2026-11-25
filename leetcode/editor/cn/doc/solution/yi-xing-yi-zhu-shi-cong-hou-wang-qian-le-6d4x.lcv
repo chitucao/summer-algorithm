@@ -1,0 +1,198 @@
+3349.检测相邻递增子数组
+
+> 全新逻辑说明：截止本文发布时，题解热度前15没有相似写法
+
+### 核心思路：从后往前“累计连续递增长度”，实时判断合法性
+
+要找到两个不重叠的合法子数组（长度k、严格递增），核心是先确定“哪些位置可以作为合法子数组的起点”（记为“合法起点”），再检查是否存在两个合法起点 $ i $ 和 $ j $ ，满足 $ j ≥ i + k $ （确保不重叠）。
+
+为高效找到合法起点并判断，采用**从后往前遍历**的策略，原因是：
+- 一个位置 $ i $ 是否为合法起点，依赖于它后面的元素是否能构成“连续递增序列”。例如，若 $ i $ 、 $ i+1 $ 、 $ i+2 $ 是严格递增，且 $ k=3 $ ，则 $ i $ 是合法起点；而 $ i $ 的合法性需先知道 $ i+1 $ 的连续递增情况。
+- 从后往前遍历可“累计连续递增长度”：每遍历到一个位置 $ i $ ，就记录从 $ i $ 开始向后的连续递增元素个数 $ length $ ；当 $ length≥k $ 时， $ i $ 就是合法起点。
+- 实时判断：一旦找到合法起点 $ i $ ，就检查“ $ i+k $ 位置是否也是合法起点”——若满足，则 `i` ~ `i+k-1` 和 `i+k` ~ `i+2k-1` 就是两个不重叠的合法子数组，可直接返回 $ true $ ，无需遍历完所有元素。
+
+### 复杂度
+
+- 时间复杂度：$ O(n) $ ，其中 $ n $ 是数组 $ nums $ 的长度。
+
+> 仅遍历数组一次（从 $ n-2 $ 到 $ 0 $ ），每个元素的操作（比较、赋值、判断）均为常数时间 $ O(1) $
+
+- 空间复杂度： $ O(n) $ 。
+
+> 使用了长度为 $ n $ 的布尔数组 $ canStart $ ，其他变量（ $ n $ 、 $ length $ 、 $ i $ ）均为常数空间；
+
+# Code
+
+* []
+
+```Java
+class Solution {
+    /**
+     * 检查列表中是否存在两个不重叠的长度为k的严格递增子数组
+     *
+     * @param nums 待检查的整数列表，元素可为任意整数
+     * @param k 目标子数组的长度，k≥1
+     * @return 若存在两个不重叠的长度为k的严格递增子数组，返回true；否则返回false
+     */
+    public static boolean hasIncreasingSubarrays(List<Integer> nums, int k) {
+        // 边界条件：k=1时，单个元素即为长度1的递增子数组，列表中至少有2个元素，必然存在两个不重叠的单个元素
+        if (k == 1) {
+            return true;
+        }
+
+        // 列表的元素总数
+        int n = nums.size();
+        // canStart数组：canStart[i] = true 表示从索引i开始，存在长度为k的严格递增子数组
+        boolean[] canStart = new boolean[n];
+
+        // 记录从当前位置向后的连续严格递增元素个数（从后往前遍历，累计递增长度）
+        int length = 1;
+        // 从后往前遍历列表（从倒数第二个元素开始，因需对比当前元素与下一个元素）
+        for (int i = nums.size() - 2; i >= 0; i--) {
+            // 若当前元素 < 下一个元素，说明递增连续，cnt加1；否则重置为1（当前元素自身为一个递增单元）
+            length = nums.get(i) < nums.get(i + 1) ? length + 1 : 1;
+
+            // 若累计递增长度≥k，说明从i开始有长度为k的递增子数组，标记canStart[i]为true
+            if (length >= k) {
+                canStart[i] = true;
+
+                // 关键判断：若从i开始的子数组（长度k）结束后，后面仍有足够空间（i+k < n），
+                // 且从i+k开始也有长度为k的递增子数组（canStart[i+k]为true），则两个子数组不重叠且均符合条件，直接返回true
+                if (i + k < nums.size() && canStart[i + k]) {
+                    return true;
+                }
+            }
+        }
+
+        // 遍历结束后未找到符合条件的两个子数组，返回false
+        return false;
+    }
+}
+```
+
+* []
+
+```C++
+class Solution {
+public:
+    /**
+     * 检查列表中是否存在两个不重叠的长度为k的严格递增子数组
+     *
+     * @param nums 待检查的整数向量，元素可为任意整数
+     * @param k 目标子数组的长度，k≥1
+     * @return 若存在两个不重叠的长度为k的严格递增子数组，返回true；否则返回false
+     */
+    bool hasIncreasingSubarrays(vector<int>& nums, int k) {
+        // 边界条件：k=1时，单个元素即满足递增，列表至少需2个元素（必然存在两个不重叠的单个元素）
+        if (k == 1) {
+            return true;
+        }
+
+        // 列表元素总数
+        int n = nums.size();
+        // canStart[i]：标记从索引i开始，是否存在长度为k的严格递增子数组
+        vector<bool> canStart(n, false);
+
+        // 记录从当前位置向后的连续严格递增长度（从后往前遍历累计）
+        int length = 1;
+        // 从倒数第二个元素开始向前遍历（需对比当前元素与下一个元素）
+        for (int i = n - 2; i >= 0; --i) {
+            // 若当前元素 < 下一个元素，递增长度+1；否则重置为1（当前元素自身为最小递增长度）
+            length = (nums[i] < nums[i + 1]) ? (length + 1) : 1;
+
+            // 若递增长度≥k，说明从i开始存在长度为k的递增子数组
+            if (length >= k) {
+                canStart[i] = true;
+
+                // 关键检查：从i开始的子数组（长度k）结束后，是否还有空间容纳另一个长度k的子数组
+                // 且后续起始点（i+k）也存在有效子数组，满足则直接返回true（两个子数组不重叠）
+                if (i + k < n && canStart[i + k]) {
+                    return true;
+                }
+            }
+        }
+
+        // 遍历结束未找到符合条件的两个子数组
+        return false;
+    }
+};
+```
+
+* []
+
+```Python
+class Solution:
+    def hasIncreasingSubarrays(self, nums: List[int], k: int) -> bool:
+        # 边界条件：k=1时，单个元素即为有效子数组，必然存在两个不重叠的（原逻辑保持一致）
+        if k == 1:
+            return True
+        
+        n = len(nums)
+        # canStart[i]：标记从索引i开始是否存在长度为k的严格递增子数组
+        canStart = [False] * n
+        # 从后往前累计连续严格递增长度（初始为1，单个元素递增长度为1）
+        length = 1
+        
+        # 从倒数第二个元素开始向前遍历（需对比当前元素与下一个元素）
+        for i in range(n - 2, -1, -1):
+            # 若当前元素 < 下一个元素，递增长度+1；否则重置为1
+            if nums[i] < nums[i + 1]:
+                length += 1
+            else:
+                length = 1
+            
+            # 当递增长度≥k时，标记从i开始存在有效子数组
+            if length >= k:
+                canStart[i] = True
+                
+                # 关键判断：i+k位置是否在列表内，且从i+k开始也存在有效子数组（两子数组不重叠）
+                if i + k < n and canStart[i + k]:
+                    return True
+        
+        # 遍历结束未找到符合条件的两个子数组
+        return False
+```
+
+* []
+
+```TypeScript
+function hasIncreasingSubarrays(nums: number[], k: number): boolean {
+    const n = nums.length;
+    
+    // 边界条件1：总长度不足2k，无法容纳两个不重叠的子数组
+    if (n < 2 * k) {
+        return false;
+    }
+    
+    // 边界条件2：k=1时，任意两个元素都是长度1的递增子数组（单个元素视为递增），且n≥2k=2，必然存在
+    if (k === 1) {
+        return true;
+    }
+    
+    // canStart[i]：标记从索引i开始是否存在长度为k的严格递增子数组
+    const canStart: boolean[] = new Array(n).fill(false);
+    // 记录从当前位置向后的连续严格递增元素个数（从后往前累计）
+    let consecutiveLength = 1;
+    
+    // 从后往前遍历数组（从倒数第二个元素开始，需对比当前与下一个元素）
+    for (let i = n - 2; i >= 0; i--) {
+        // 若当前元素 < 下一个元素，连续递增长度+1；否则重置为1（当前元素自身）
+        consecutiveLength = nums[i] < nums[i + 1] ? consecutiveLength + 1 : 1;
+        
+        // 当连续递增长度≥k时，标记从i开始存在符合条件的子数组
+        if (consecutiveLength >= k) {
+            canStart[i] = true;
+            
+            // 关键判断：若从i开始的子数组（长度k）结束后，后面仍有足够空间（i+k < n），
+            // 且从i+k开始也存在符合条件的子数组，则找到两个不重叠的子数组
+            if (i + k < n && canStart[i + k]) {
+                return true;
+            }
+        }
+    }
+    
+    // 遍历结束未找到符合条件的两个子数组
+    return false;
+}
+```
+

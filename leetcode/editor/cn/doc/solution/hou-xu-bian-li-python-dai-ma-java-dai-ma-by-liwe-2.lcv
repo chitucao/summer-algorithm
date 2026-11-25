@@ -1,0 +1,51 @@
+和「力扣」第 105 题：[从前序与中序遍历序列构造二叉树](https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/description/) 的解法一样。
+
+# 核心思想
+
+* 后序遍历 `postorder` 的最后一个元素一定是当前子树的根结点；
+* 中序遍历 `inorder` 中，根结点左边的所有元素属于左子树，右边的所有元素属于右子树；
+* 通过递归，分别构建左子树和右子树。
+
+下标计算根据中序遍历与后序遍历的左右子树结点数相等，设未知数、列方程得到。如下图所示：
+
+![image.png](https://pic.leetcode.cn/1749394186-GUnOFy-image.png)
+
+**参考代码**：
+
+* java
+
+```java
+import java.util.HashMap;
+import java.util.Map;
+
+public class Solution {
+
+    public TreeNode buildTree(int[] inorder, int[] postorder) {
+        int n = inorder.length;
+        Map<Integer, Integer> hashMap = new HashMap<>();
+        for (int i = 0; i < n; i++) {
+            hashMap.put(inorder[i], i);
+        }
+        return buildTree(0, n - 1, 0, n - 1, hashMap, postorder);
+    }
+
+    private TreeNode buildTree(int inLeft, int inRight, int postLeft, int postRight, Map<Integer, Integer> hashMap, int[] postorder) {
+        if (inLeft > inRight || postLeft > postRight) {
+            return null;
+        }
+
+        TreeNode root = new TreeNode(postorder[postRight]);
+        int inIndex = hashMap.get(root.val);
+        root.left = buildTree(inLeft, inIndex - 1, postLeft, postRight - inRight + inIndex - 1, hashMap, postorder);
+        root.right = buildTree(inIndex + 1, inRight, postRight - inRight + inIndex, postRight - 1, hashMap, postorder);
+        return root;
+    }
+
+}
+```
+
+**复杂度分析：**
+
++ 时间复杂度：$ O(n) $，这里 $ n $ 是二叉树的结点个数；
++ 空间复杂度：$ O(n) $，递归方法调用栈的空间是 $ O(\log n) $，记录中序遍历的值和下标的对应关系需要空间 $ O(n) $。
+

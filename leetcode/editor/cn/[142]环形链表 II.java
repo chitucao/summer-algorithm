@@ -55,11 +55,9 @@
 // 进阶：你是否可以使用 O(1) 空间解决此题？
 // Related Topics 哈希表 链表 双指针 👍 1364 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 
 import java.util.HashSet;
-import java.util.List;
 
 /**
  * Definition for singly-linked list.
@@ -141,46 +139,57 @@ public class Solution {
         }
         return null;
 
-//        while (true) {
-//            if (fast == null || fast.next == null) {
-//                return null;
-//            }
-//            fast = fast.next.next;
-//            slow = slow.next;
-//            if (fast == slow) {
-//                break;
-//            }
-//        }
-//        ListNode ptr = head;
-//        while (ptr != slow) {
-//            ptr = ptr.next;
-//            slow = slow.next;
-//        }
-//        return ptr;
+        //        while (true) {
+        //            if (fast == null || fast.next == null) {
+        //                return null;
+        //            }
+        //            fast = fast.next.next;
+        //            slow = slow.next;
+        //            if (fast == slow) {
+        //                break;
+        //            }
+        //        }
+        //        ListNode ptr = head;
+        //        while (ptr != slow) {
+        //            ptr = ptr.next;
+        //            slow = slow.next;
+        //        }
+        //        return ptr;
     }
 
-
     public ListNode solution0(ListNode head) {
+        //        if (head == null || head.next == null) {
+        //            return null;
+        //        }
+        //        ListNode fast = head;
+        //        ListNode slow = head;
+        //        while (fast.next != null && fast.next.next != null) {
+        //            fast = fast.next.next;
+        //            slow = slow.next;
+        //            if (fast == slow) {
+        //                ListNode ptr = head;
+        //                while (ptr != slow) {
+        //                    ptr = ptr.next;
+        //                    slow = slow.next;
+        //                }
+        //                return ptr;
+        //            }
+        //        }
+        //        return null;
+        //    }
+
         if (head == null || head.next == null) {
             return null;
         }
 
-        ListNode fast = head;
-        ListNode slow = head;
-        while (fast.next != null && fast.next.next != null) {
-            fast = fast.next.next;
-            slow = slow.next;
-
-            if (fast == slow) {
-                ListNode ptr = head;
-                while (ptr != slow) {
-                    ptr = ptr.next;
-                    slow = slow.next;
-                }
-                return ptr;
+        HashSet<ListNode> set = new HashSet();
+        ListNode cur = head;
+        while (cur != null) {
+            if (!set.add(cur)) {
+                return cur;
             }
+            cur = cur.next;
         }
-
         return null;
     }
 }

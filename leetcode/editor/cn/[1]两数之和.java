@@ -42,11 +42,10 @@
 // 进阶：你可以想出一个时间复杂度小于 O(n²) 的算法吗？
 // Related Topics 数组 哈希表 👍 12382 👎 0
 
-import top.dennyfly.datastructure.bobo.L02_Arrays.Array;
-
-import java.util.*;
-
 //leetcode submit region begin(Prohibit modification and deletion)
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 解法1：暴力两次遍历
@@ -127,7 +126,6 @@ class Solution {
         return arr;
     }
 
-
     /**
      * 双指针
      * 先用hash表记录元素和元素的索引（注意同一个值的元素可能有多个索引，用list保存）
@@ -188,12 +186,11 @@ class Solution {
 
     public int[] solution0(int[] nums, int target) {
         int n = nums.length;
-        HashMap<Integer, Integer> map = new HashMap<>();
-
+        Map<Integer, Integer> map = new HashMap<>();
         for (int i = 0; i < n; i++) {
-            int sub = target - nums[i];
-            if (map.containsKey(sub)) {
-                return new int[]{map.get(sub), i};
+            int expect = target - nums[i];
+            if (map.containsKey(expect)) {
+                return new int[] { map.get(expect), i };
             }
             map.put(nums[i], i);
         }

@@ -107,6 +107,12 @@ class Solution {
      * 栈（顺序遍历1）
      * 时间复杂度O(n)
      * 空间复杂度O(n)
+     *
+     * #思路
+     * 入栈：记住当前节点，继续向左
+     * 出栈：左子树已经完成，访问当前节点，再转向右子树
+     *
+     * 一次性沿左侧走到底
      */
     private void solution2(TreeNode node, List list) {
         if (node == null) {
@@ -115,12 +121,17 @@ class Solution {
 
         Stack<TreeNode> stack = new Stack<>();
         TreeNode cur = node;
+
+        // 当前还有节点需要探索，或者栈中还有节点等待访问，就不能结束。
+        // 比如说cur到最左边是null，但是栈中有很多元素还需要探索
         while (cur != null || !stack.isEmpty()) {
+            // 继续向左探索
             while (cur != null) {
                 stack.push(cur);    // 先放入当前元素，再切换到左边元素
                 cur = cur.left;
             }
 
+            // 出栈访问，再访问右子树
             cur = stack.pop();
             list.add(cur.val);  // 先弹出当前元素，再切换右边元素
             cur = cur.right;
@@ -133,6 +144,8 @@ class Solution {
      * 空间复杂度O(n)
      * <p>
      * 中序遍历和前序遍历有点类似，list.add(cur.val)的位置不同
+     * # 思路
+     * 多次循环，而不是一次性循环，它把第一种写法的“连续向左走”拆成了多轮外层循环。
      */
     private void solution3(TreeNode node, List list) {
         if (node == null) {

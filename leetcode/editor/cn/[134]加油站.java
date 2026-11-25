@@ -45,10 +45,13 @@
 // 
 // Related Topics 贪心 数组 👍 861 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public int canCompleteCircuit(int[] gas, int[] cost) {
+        return solution1(gas, cost);
+    }
+
+    public int solution1(int[] gas, int[] cost) {
 
     }
 }

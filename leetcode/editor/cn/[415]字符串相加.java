@@ -38,7 +38,6 @@
 //
 // Related Topics 数学 字符串 模拟 👍 505 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 
 /**
@@ -46,47 +45,27 @@
  */
 class Solution {
     public String addStrings(String num1, String num2) {
-        return solution1(num1, num2);
+        return solution0(num1, num2);
     }
 
     /**
      * 模拟
      * 时间复杂度 O(n)
-     * 空间复杂度 O(1) 注意这里StringBuilder的字符串拼接的空间复杂度为O(n)
-     * <p>
+     * 空间复杂度 O(n) 支持可变字符串编程语言这里是O(1)
      * #思路
-     * 将字符串从后向前遍历，计算每个位置的元素和，最后注意判断最后一个位置相加是否大于10，则需要加上1；
-     * 最后反转字符串；
-     * 遍历的长度为两个字符串中长度较长的那个，维护一个carry变量记录每个位置的相加和；
+     * 从后向前累加，取模，注意进位，最后反转字符串
      */
     public String solution1(String num1, String num2) {
-        int len1 = num1.length() - 1;
-        int len2 = num2.length() - 1;
-
-        StringBuilder sb = new StringBuilder();
-        int carry = 0;
-        while (len1 >= 0 || len2 >= 0) {
-            int n1 = len1 >= 0 ? num1.charAt(len1--) - '0' : 0;
-            int n2 = len2 >= 0 ? num2.charAt(len2--) - '0' : 0;
-            int sum = n1 + n2 + carry;
-            sb.append(sum % 10);
-            carry = sum / 10;
-        }
-        if (carry > 0) {
-            sb.append(1);
-        }
-        return sb.reverse().toString();
-    }
-
-    public String solution0(String num1, String num2) {
         StringBuilder res = new StringBuilder();
         int n = Math.max(num1.length(), num2.length());
 
+        // 进位
         int carry = 0;
         for (int i = 0; i < n; i++) {
             carry += i < num1.length() ? (num1.charAt(num1.length() - i - 1) - '0') : 0;
             carry += i < num2.length() ? (num2.charAt(num2.length() - i - 1) - '0') : 0;
-            res.append((char) (carry % 10 + '0'));
+            res.append(carry % 10);
+            // 判断下一次进位
             carry = carry / 10;
         }
 
@@ -94,6 +73,24 @@ class Solution {
             res.append("1");
         }
         return res.reverse().toString();
+    }
+
+    public String solution0(String num1, String num2) {
+        StringBuilder sb = new StringBuilder();
+        int n1 = num1.length();
+        int n2 = num2.length();
+        int n = Math.max(n1, n2);
+        int carry = 0;
+        for (int i = 0; i < n; i++) {
+            carry += i < n1 ? num1.charAt(n1 - 1 - i) - '0' : 0;
+            carry += i < n2 ? num2.charAt(n2 - 1 - i) - '0' : 0;
+            sb.append(carry % 10);
+            carry /= 10;
+        }
+        if (carry > 0) {
+            sb.append("1");
+        }
+        return sb.reverse().toString();
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

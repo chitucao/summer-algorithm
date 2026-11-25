@@ -36,9 +36,9 @@
 //
 // Related Topics 数组 双指针 排序 👍 4004 👎 0
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.ArrayList;
 
 //leetcode submit region begin(Prohibit modification and deletion)
 
@@ -63,7 +63,7 @@ class Solution {
     public List<List<Integer>> solution1(int[] nums) {
         List<List<Integer>> res = new ArrayList<List<Integer>>();
 
-        Arrays.sort(nums);   // 先排序
+        Arrays.sort(nums); // 先排序
 
         int len = nums.length;
         for (int i = 0; i < len; i++) {
@@ -79,7 +79,7 @@ class Solution {
 
             int target = 0 - nums[i];
             int l = i + 1;
-            int r = len - 1;    // 注意这里r的初始值
+            int r = len - 1; // 注意这里r的初始值
             while (l < r) {
                 if (nums[l] + nums[r] == target) {
                     res.add(Arrays.asList(nums[i], nums[l], nums[r]));
@@ -88,7 +88,7 @@ class Solution {
                     while (l < r && nums[l] == nums[l + 1]) {
                         l++;
                     }
-                    while (l < r && nums[r] == nums[r - 1]) {   // l < r 能够保证 r-1 >= l
+                    while (l < r && nums[r] == nums[r - 1]) { // l < r 能够保证 r-1 >= l
                         r--;
                     }
                     // 这里同时缩减不要忘记了
@@ -104,12 +104,9 @@ class Solution {
         return res;
     }
 
-
     public List<List<Integer>> solution0(int[] nums) {
-        List<List<Integer>> res = new ArrayList<>();
-
+        List<List<Integer>> res = new ArrayList();
         int n = nums.length;
-
         Arrays.sort(nums);
 
         for (int i = 0; i < n; i++) {
@@ -120,27 +117,29 @@ class Solution {
                 continue;
             }
 
+            int target = 0 - nums[i];
             int l = i + 1;
             int r = n - 1;
+
             while (l < r) {
-                int sum = nums[i] + nums[l] + nums[r];
-                if (sum == 0) {
+                if (nums[l] + nums[r] == target) {
                     res.add(Arrays.asList(nums[i], nums[l], nums[r]));
-                    while (l < r && nums[l + 1] == nums[l]) {
+                    while (l < r && nums[l] == nums[l + 1]) {
                         l++;
                     }
-                    while (l < r && nums[r - 1] == nums[r]) {
+                    if (l < r && nums[r] == nums[r - 1]) {
                         r--;
                     }
                     l++;
                     r--;
-                } else if (sum < 0) {
+                } else if (nums[l] + nums[r] < target) {
                     l++;
-                } else if (sum > 0) {
+                } else {
                     r--;
                 }
             }
         }
+
         return res;
     }
 }

@@ -32,3 +32,5 @@
 
 
 //There is no code of Java type for this problem
+
+SELECT name FROM customer WHERE referee_id != 2 OR referee_id IS NULL;

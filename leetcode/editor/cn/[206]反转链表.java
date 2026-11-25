@@ -40,11 +40,7 @@
 //
 // Related Topics 递归 链表 👍 2034 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
-
-
-import java.util.List;
 
 /**
  * Definition for singly-linked list.
@@ -58,8 +54,15 @@ import java.util.List;
  */
 
 /**
- * 解法1：递归
- * 解法2：迭代
+ * #206 反转链表
+ *
+ * 解法对比：
+ * ┌──────────┬───────────┬───────────┬──────────────────────────────┐
+ * │ 解法 │ 时间复杂度 │ 空间复杂度 │ 特点 │
+ * ├──────────┼───────────┼───────────┼──────────────────────────────┤
+ * │ 递归 │ O(n) │ O(n) │ 代码简洁，递归栈深度为n │
+ * │ 迭代 │ O(n) │ O(1) │ 空间最优，原地反转，适合大链表 │
+ * └──────────┴───────────┴───────────┴──────────────────────────────┘
  */
 class Solution {
 
@@ -68,43 +71,113 @@ class Solution {
     }
 
     /**
-     * 递归
-     * 时间复杂度 O(n)
-     * 空间复杂度 O(n)
-     * #思路
-     * 翻转当前节点的时候翻转当前节点的下一个节点，然后修改当前节点和下一个节点的关系，最后返回递归到的最后一个系欸但
+     * ★ 解法一：递归
+     *
+     * 【解题思路】
+     * 先递归到链表末尾找到新的头节点，然后在回溯过程中逐层反转指针方向。
+     * 核心操作：让当前节点的下一个节点指回自己（next.next = head），
+     * 然后断开自己的 next 指针（head.next = null）避免形成环。
+     *
+     * 【复杂度分析】
+     * 时间复杂度：O(n) —— 每个节点被访问一次
+     * 空间复杂度：O(n) —— 递归调用栈深度为链表长度
+     *
+     * 【示例推演】 head = [1,2,3,4,5]
+     *
+     * ★ 递归展开（向下递）：
+     * reverseList(1→2→3→4→5)
+     * → reverseList(2→3→4→5)
+     * → reverseList(3→4→5)
+     * → reverseList(4→5)
+     * → reverseList(5) ← 触底！返回 5 作为 newHead
+     *
+     * ★ 回溯过程（向上归）：
+     *
+     * 第1层回溯：head=4, next=5
+     * 反转前：4 → 5 → null
+     * 反转后：4 ← 5 (5.next=4, 4.next=null)
+     * newHead=5
+     *
+     * 第2层回溯：head=3, next=4
+     * 反转前：3 → 4 ← 5
+     * 反转后：3 ← 4 ← 5 (4.next=3, 3.next=null)
+     * newHead=5
+     *
+     * 第3层回溯：head=2, next=3
+     * 反转前：2 → 3 ← 4 ← 5
+     * 反转后：2 ← 3 ← 4 ← 5 (3.next=2, 2.next=null)
+     * newHead=5
+     *
+     * 第4层回溯：head=1, next=2
+     * 反转前：1 → 2 ← 3 ← 4 ← 5
+     * 反转后：1 ← 2 ← 3 ← 4 ← 5 (2.next=1, 1.next=null)
+     * null newHead=5
+     *
+     * 最终结果：5 → 4 → 3 → 2 → 1 → null ✓
      */
     public ListNode solution1(ListNode head) {
-        /**
-         * 1.head == null       特殊情况 链表为空
-         * 2.head.next == null  递归终止条件，找到最后一个节点开始反转
-         */
+        // 边界：空链表或单节点 → 无需反转，同时也是递归触底条件
         if (head == null || head.next == null) {
             return head;
         }
 
         ListNode next = head.next;
-        ListNode newHead = solution1(next);  // 这里表示next到后面这段已经反转了
+        ListNode newHead = solution1(next); // ★ 递归：next往后的部分已经反转完成
 
-        // 这里反转前面这段head和next的关系
-        next.next = head;
-        head.next = null;
-        return newHead;
+        next.next = head; // ★ 核心：让下一个节点指回自己，实现反转
+        head.next = null; // ⚠ 断开原来的正向指针，防止形成环
+        return newHead; // newHead 始终是原链表的最后一个节点
     }
 
     /**
-     * 迭代
-     * 时间复杂度 O(n)
-     * 空间复杂度 O(1)
+     * ★ 解法二：迭代（双指针）
+     *
+     * 【解题思路】
+     * 使用 pre 和 cur 两个指针从前向后遍历，逐个反转每个节点的 next 指针方向。
+     * 每一步的核心操作：先暂存 cur.next，然后让 cur 指向 pre，最后两个指针同步右移。
+     * 循环不变量：pre 之前（含pre）的节点已经完成反转。
+     *
+     * 【复杂度分析】
+     * 时间复杂度：O(n) —— 遍历链表一次
+     * 空间复杂度：O(1) —— 只使用了 pre/cur/next 三个指针变量
+     *
+     * 【示例推演】 head = [1,2,3,4,5]
+     *
+     * 初始状态：
+     * null 1 → 2 → 3 → 4 → 5 → null
+     * pre cur
+     *
+     * 第1步：反转节点1，cur.next = pre
+     * null ← 1 2 → 3 → 4 → 5 → null
+     * pre cur
+     *
+     * 第2步：反转节点2，cur.next = pre
+     * null ← 1 ← 2 3 → 4 → 5 → null
+     * pre cur
+     *
+     * 第3步：反转节点3，cur.next = pre
+     * null ← 1 ← 2 ← 3 4 → 5 → null
+     * pre cur
+     *
+     * 第4步：反转节点4，cur.next = pre
+     * null ← 1 ← 2 ← 3 ← 4 5 → null
+     * pre cur
+     *
+     * 第5步：反转节点5，cur.next = pre
+     * null ← 1 ← 2 ← 3 ← 4 ← 5 null
+     * pre cur
+     *
+     * 循环结束：cur == null，返回 pre ✓
+     * 结果：5 → 4 → 3 → 2 → 1 → null
      */
     public ListNode solution2(ListNode head) {
-        ListNode pre = null;    // 暂存，用于两两改变引用关系
+        ListNode pre = null; // 暂存，用于两两改变引用关系
         ListNode cur = head;
 
-        while (cur != null) {   // 这里不用next，因为最后一个元素也需要处理
+        while (cur != null) { // 这里不用next，因为最后一个元素也需要处理
 
-            ListNode next = cur.next;   // 暂存下一个位置，为下面改变引用关系作准备
-            cur.next = pre;  // 反转pre和cur
+            ListNode next = cur.next; // 暂存下一个位置，为下面改变引用关系作准备
+            cur.next = pre; // 反转pre和cur
 
             // 偏移下一个位置
             pre = cur;
@@ -115,48 +188,45 @@ class Solution {
         return pre;
     }
 
-
     public ListNode solution0(ListNode head) {
         if (head == null || head.next == null) {
             return head;
         }
 
-//        ListNode pre = null;
-//        ListNode cur = head;
-//        while (cur != null) {
-//            ListNode next = cur.next;
-//            cur.next = pre;
-//
-//            pre = cur;
-//            cur = next;
-//        }
-//        return pre;
-//        ListNode next = head.next;
-//        ListNode newHead = solution0(head.next);
-//
-//        next.next = head;
-//        head.next = null;
-//
-//        return newHead;
+        ListNode pre = null;
+        ListNode cur = head;
 
-//        ListNode pre = null;
-//        ListNode cur = head;
-//        while (cur!=null){
-//            ListNode next = cur.next;
-//            cur.next = pre;
-//
-//            pre = cur;
-//            cur = next;
-//        }
-//        return pre;
+        while (cur != null) {
+            ListNode next = cur.next;
+            cur.next = pre;
 
-        ListNode next = head.next;
-        ListNode newHead = solution0(head.next);
-
-        next.next = head;
-        head.next = null;
-
-        return newHead;
+            pre = cur;
+            cur = next;
+        }
+        return pre;
+        // if (head == null || head.next == null) {
+        // return head;
+        // }
+        // // ListNode pre = null;
+        // // ListNode cur = head;
+        // //
+        // // while (cur != null) {
+        // // ListNode next = cur.next;
+        // // cur.next = pre;
+        // //
+        // // pre = cur;
+        // // cur = next;
+        // // }
+        // //
+        // // return pre;
+        //
+        // ListNode next = head.next;
+        // ListNode newHead = solution0(next);
+        //
+        // next.next = head;
+        // head.next = null;
+        //
+        // return newHead;
     }
 }
-//leetcode submit region end(Prohibit modification and deletion)
+// leetcode submit region end(Prohibit modification and deletion)

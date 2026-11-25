@@ -91,23 +91,23 @@ public class DefaultBST<E extends Comparable<E>> implements BST<E> {
     /**
      * 递归添加新值到二叉搜索树中。
      *
-     * @param node  当前子树的根节点。
+     * @param root  当前子树的根节点。
      * @param value 要添加的值。
      * @return 添加后的子树根节点。
      */
-    private Node<E> add(Node<E> node, E value) {
-        if (node == null) {
+    private Node<E> add(Node<E> root, E value) {
+        if (root == null) {
             size++; // 元素数量增加。
             return new Node<>(value); // 创建新节点。
         }
 
-        if (value.compareTo(node.value) < 0) {
-            node.left = add(node.left, value); // 在左子树中添加。
-        } else if (value.compareTo(node.value) > 0) {
-            node.right = add(node.right, value); // 在右子树中添加。
+        if (value.compareTo(root.value) < 0) {
+            root.left = add(root.left, value); // 在左子树中添加。
+        } else if (value.compareTo(root.value) > 0) {
+            root.right = add(root.right, value); // 在右子树中添加。
         }
 
-        return node; // 返回当前子树的根节点。
+        return root; // 返回当前子树的根节点。
     }
 
     /**
@@ -124,21 +124,21 @@ public class DefaultBST<E extends Comparable<E>> implements BST<E> {
     /**
      * 递归判断二叉搜索树中是否包含指定值。
      *
-     * @param node  当前子树的根节点。
+     * @param root  当前子树的根节点。
      * @param value 要检查的值。
      * @return 如果树中包含该值，返回 true；否则返回 false。
      */
-    private boolean contains(Node<E> node, E value) {
-        if (node == null) {
+    private boolean contains(Node<E> root, E value) {
+        if (root == null) {
             return false;
         }
 
-        if (value.compareTo(node.value) == 0) {
+        if (value.compareTo(root.value) == 0) {
             return true; // 找到匹配的值。
-        } else if (value.compareTo(node.value) < 0) {
-            return contains(node.left, value); // 在左子树中继续查找。
+        } else if (value.compareTo(root.value) < 0) {
+            return contains(root.left, value); // 在左子树中继续查找。
         } else {
-            return contains(node.right, value); // 在右子树中继续查找。
+            return contains(root.right, value); // 在右子树中继续查找。
         }
     }
 

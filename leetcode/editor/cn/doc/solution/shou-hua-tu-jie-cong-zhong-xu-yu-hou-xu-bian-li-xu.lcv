@@ -1,0 +1,44 @@
+#### 思路
+
+![image.png](https://pic.leetcode.cn/1601017693-NDEZtR-image.png)
+
+有了左右子树的 postOrder 和 inorder 之后，就能继续递归构建左、右子树，一直递归下去，直到：无法形成 postOrder 和 inorder 数组，就构建不出子树了，即来到树的底部了，返回 null 节点。
+
+递归函数可以选择接受数组本身，也可以接收指针，我采用后者，根据指针 iStart 到指针 iEnd 的 inorder 数组，和从 pStart 到 pEnd 的 postorder 数组，构建当前子树，避免每次递归都要切割字符串。
+
+#### 定位root在inorder数组中的位置
+
+我用了一个 map 去提前存下所有节点值在 inorder 数组中的索引，这样就不用每次都花 O(n) 的时间去定位 root 的位置。（不用类似 indexOf 这样的库函数），用空间换取时间。
+
+#### 代码
+
+* javascript
+
+```javascript
+const buildTree = (inorder, postorder) => {
+  const map = {};
+  for (let i = 0; i < inorder.length; i++) { // 将节点值在inorder数组中的位置提前存入map
+    map[inorder[i]] = i;
+  }
+  // 根据iStart到iEnd的inorder数组，和从pStart到pEnd的postorder数组构建当前子树
+  const helper = (iStart, iEnd, pStart, pEnd) => { 
+    if (pStart > pEnd || iStart > iEnd) { // 指针交错了，返回null节点
+      return null;
+    }
+    const rootVal = postorder[pEnd]; // 获取当前要构建的根节点的值
+    const mid = map[rootVal];        // 获取到它在inorder数组中的位置
+    const leftNodeNum = mid - iStart; // 获取左子树的节点个数
+
+    const root = new TreeNode(rootVal); // 创建节点
+    root.left = helper(iStart, mid - 1, pStart, pStart + leftNodeNum - 1); // 用递归构建左子树
+    root.right = helper(mid + 1, iEnd, pStart + leftNodeNum, pEnd - 1); // 用递归构建右子树
+
+    return root; // 返回当前构建好的子树
+  };
+
+  return helper(0, inorder.length - 1, 0, postorder.length - 1); // 递归的入口
+};
+```
+
+#### 感谢阅读，点赞更棒
+

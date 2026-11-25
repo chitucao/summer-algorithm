@@ -51,15 +51,9 @@
 //
 // Related Topics 哈希表 链表 双指针 👍 1232 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 
-
 import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.HashMap;
-
 
 //class ListNode {
 //    int val;
@@ -70,7 +64,6 @@ import java.util.HashMap;
 //        next = null;
 //    }
 //}
-
 
 /**
  * 解法1：哈希集合
@@ -100,7 +93,7 @@ public class Solution {
         }
         HashSet<ListNode> hashSet = new HashSet<>();
         ListNode cur = head;
-        while (cur.next != null) {  // 这里用cur.next判断可以少一步，表示统计到最后一个链表元素
+        while (cur.next != null) { // 这里用cur.next判断可以少一步，表示统计到最后一个链表元素
             if (!hashSet.add(cur)) {
                 return true;
             }
@@ -166,30 +159,17 @@ public class Solution {
         return false;
     }
 
-
-    // long time no see
     public boolean solution0(ListNode head) {
-        if (head == null) {
+        if (head == null || head.next == null) {
             return false;
         }
-//        ListNode fast = head.next;
-//        ListNode slow = head;
-//        while (fast != slow) {
-//            if (fast == null || fast.next == null) {
-//                return false;
-//            }
-//            fast = fast.next.next;
-//            slow = slow.next;
-//        }
-//        return true;
 
-        ListNode fast = head;
         ListNode slow = head;
+        ListNode fast = head;
         while (fast.next != null && fast.next.next != null) {
-            fast = fast.next.next;
             slow = slow.next;
-
-            if (fast == slow) {
+            fast = fast.next.next;
+            if (slow == fast) {
                 return true;
             }
         }

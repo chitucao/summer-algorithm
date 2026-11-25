@@ -32,7 +32,6 @@
 //
 // Related Topics 树 深度优先搜索 动态规划 二叉树 👍 1411 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /**
  * Definition for a binary tree node.
@@ -56,7 +55,7 @@
 class Solution {
     public int maxPathSum(TreeNode root) {
         solution0(root);
-        return maxPathSum;
+        return maxPathSum0;
     }
 
     /**
@@ -84,22 +83,25 @@ class Solution {
         int leftGain = Math.max(solution1(node.left), 0);
         int rightGain = Math.max(solution1(node.right), 0);
 
+        // 这里是全局的贡献值，是当前节点+左+右
         int curPathSum = node.val + leftGain + rightGain;
         maxPathSum = Math.max(maxPathSum, curPathSum);
 
+        // 这里需要返回当前节点的最大贡献值，只需要和一边连接就行了
         return node.val + Math.max(leftGain, rightGain);
     }
 
+    public int maxPathSum0 = Integer.MIN_VALUE;
 
     public int solution0(TreeNode root) {
         if (root == null) {
             return 0;
         }
-        int leftGain = Math.max(0, solution0(root.left));
-        int rightGain = Math.max(0, solution0(root.right));
+        int leftGain = Math.max(solution0(root.left), 0);
+        int rightGain = Math.max(solution0(root.right), 0);
 
-        int curSum = leftGain + rightGain + root.val;
-        maxPathSum = Math.max(curSum, maxPathSum);
+        int curGain = root.val + leftGain + rightGain;
+        maxPathSum0 = Math.max(curGain, maxPathSum0);
 
         return root.val + Math.max(leftGain, rightGain);
     }

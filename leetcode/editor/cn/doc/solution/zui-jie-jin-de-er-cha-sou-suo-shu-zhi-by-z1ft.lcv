@@ -1,0 +1,706 @@
+#### 方法一：递归 + 线性搜索
+
+最简单的方法就是构建中序序列，然后使用内置的 `min` 函数在升序数组中找到最接近的元素。
+
+![在这里插入图片描述](https://pic.leetcode.cn/d04f7670c1ac6c7ccf52b75bfdbb835a4aa45331302d825d1227a5547c6c80fd-file_1579413461805)
+
+**算法：**
+
+- 构建中序序列数组。
+- 在数组中找到最接近的元素。
+
+* [sol1-Python3]
+
+```Python
+class Solution:
+    def closestValue(self, root: TreeNode, target: float) -> int:
+        def inorder(r: TreeNode):
+            return inorder(r.left) + [r.val] + inorder(r.right) if r else []
+        
+        return min(inorder(root), key = lambda x: abs(target - x))
+```
+
+* [sol1-Java]
+
+```Java
+class Solution {
+  public void inorder(TreeNode root, List<Integer> nums) {
+    if (root == null) return;
+    inorder(root.left, nums);
+    nums.add(root.val);
+    inorder(root.right, nums);
+  }
+
+  public int closestValue(TreeNode root, double target) {
+    List<Integer> nums = new ArrayList();
+    inorder(root, nums);
+    return Collections.min(nums, new Comparator<Integer>() {
+      @Override
+      public int compare(Integer o1, Integer o2) {
+        return Math.abs(o1 - target) < Math.abs(o2 - target) ? -1 : 1;
+      }
+    });
+  }
+}
+```
+
+* [sol1-C++]
+
+```C++
+class Solution {
+public:
+    int closestValue(TreeNode* root, double target) {
+        vector<int> vals;
+        inorder(root, vals);
+        
+        int closest = vals[0];
+        for (int val : vals) {
+            if (abs(target - val) < abs(target - closest)) {
+                closest = val;
+            }
+        }
+        return closest;
+    }
+    
+private:
+    void inorder(TreeNode* root, vector<int>& vals) {
+        if (!root) return;
+        inorder(root->left, vals);
+        vals.push_back(root->val);
+        inorder(root->right, vals);
+    }
+};
+```
+
+* [sol1-Go]
+
+```Go
+func closestValue(root *TreeNode, target float64) int {
+    vals := []int{}
+    inorder(root, &vals)
+    
+    closest := vals[0]
+    for _, val := range vals {
+        if abs(target-float64(val)) < abs(target-float64(closest)) {
+            closest = val
+        }
+    }
+    return closest
+}
+
+func inorder(root *TreeNode, vals *[]int) {
+    if root == nil {
+        return
+    }
+    inorder(root.Left, vals)
+    *vals = append(*vals, root.Val)
+    inorder(root.Right, vals)
+}
+
+func abs(x float64) float64 {
+    if x < 0 {
+        return -x
+    }
+    return x
+}
+```
+
+* [sol1-C]
+
+```C
+typedef struct {
+    int* data;
+    int size;
+    int capacity;
+} IntArray;
+
+void initArray(IntArray* arr) {
+    arr->data = (int*)malloc(sizeof(int) * 10);
+    arr->size = 0;
+    arr->capacity = 10;
+}
+
+void pushArray(IntArray* arr, int val) {
+    if (arr->size >= arr->capacity) {
+        arr->capacity *= 2;
+        arr->data = (int*)realloc(arr->data, sizeof(int) * arr->capacity);
+    }
+    arr->data[arr->size++] = val;
+}
+
+void freeArray(IntArray* arr) {
+    free(arr->data);
+}
+
+void inorder(struct TreeNode* root, IntArray* vals) {
+    if (!root) return;
+    inorder(root->left, vals);
+    pushArray(vals, root->val);
+    inorder(root->right, vals);
+}
+
+double absDouble(double x) {
+    return x < 0 ? -x : x;
+}
+
+int closestValue(struct TreeNode* root, double target) {
+    IntArray vals;
+    initArray(&vals);
+    inorder(root, &vals);
+    
+    int closest = vals.data[0];
+    for (int i = 1; i < vals.size; i++) {
+        if (absDouble(target - vals.data[i]) < absDouble(target - closest)) {
+            closest = vals.data[i];
+        }
+    }
+    
+    freeArray(&vals);
+    return closest;
+}
+```
+
+* [sol1-JavaScript]
+
+```JavaScript
+var closestValue = function(root, target) {
+    const vals = [];
+    inorder(root, vals);
+    
+    let closest = vals[0];
+    for (const val of vals) {
+        if (Math.abs(target - val) < Math.abs(target - closest)) {
+            closest = val;
+        }
+    }
+    return closest;
+};
+
+function inorder(root, vals) {
+    if (!root) return;
+    inorder(root.left, vals);
+    vals.push(root.val);
+    inorder(root.right, vals);
+}
+```
+
+* [sol1-TypeScript]
+
+```TypeScript
+function closestValue(root: TreeNode | null, target: number): number {
+    const vals: number[] = [];
+    inorder(root, vals);
+    
+    let closest: number = vals[0];
+    for (const val of vals) {
+        if (Math.abs(target - val) < Math.abs(target - closest)) {
+            closest = val;
+        }
+    }
+    return closest;
+}
+
+function inorder(root: TreeNode | null, vals: number[]): void {
+    if (!root) return;
+    inorder(root.left, vals);
+    vals.push(root.val);
+    inorder(root.right, vals);
+}
+```
+
+**复杂度分析**
+
+* 时间复杂度：$\mathcal{O}(N)$，因为我们创建了中序序列和在数组中进行线性搜索。
+* 空间复杂度：$\mathcal{O}(N)$，使用了一个数组存储中序序列。
+
+#### 方法二：迭代
+
+如果最接近的元素的索引远小于树的高度，那么我们可以进行优化。
+
+首先，我们可以一边遍历树一边搜索最接近的值。
+
+第二，我们可以再找到了最接近的值以后立即停止遍历。若目标值位于两个有序数组元素之间 `nums[i]<=target<nums[i+1]`，则说明我们找到了最接近的元素。
+
+![在这里插入图片描述](https://pic.leetcode.cn/9718efa5bd063065c975a42c0432aa5f3a9661851bff82e13e608c92ed6f8520-file_1579413461862)
+
+**算法：**
+
+- 初始化一个空栈和设 `pred` 为一个很小的数字。
+- 当 `root` 不为空：
+  - 为了要迭代构建一个中序序列，我们要尽可能的左移并将节点添加到栈中。
+  - 弹出栈顶元素：`root = stack.pop()`。
+  - 若目标值在 `pred` 和 `root.val` 之间，则最接近的元素在这两个元素之间。
+  - 设置 `pred = root.val`，且向右走一步 `root = root.right`。
+- 如果我们在循环过程中无法找到最接近的值，这意味着最接近的值是顺序遍历中的最后一个值，返回它。
+
+* [sol2-Python3]
+
+```Python
+class Solution:
+    def closestValue(self, root: TreeNode, target: float) -> int:
+        stack, pred = [], float('-inf')
+        
+        while stack or root:
+            while root:
+                stack.append(root)
+                root = root.left
+            root = stack.pop()
+            
+            if pred <= target and target < root.val:
+                return min(pred, root.val, key = lambda x: abs(target - x))
+                
+            pred = root.val
+            root = root.right
+
+        return pred
+```
+
+* [sol2-Java]
+
+```Java
+class Solution {
+  public int closestValue(TreeNode root, double target) {
+    LinkedList<TreeNode> stack = new LinkedList();
+    long pred = Long.MIN_VALUE;
+
+    while (!stack.isEmpty() || root != null) {
+      while (root != null) {
+        stack.add(root);
+        root = root.left;
+      }
+      root = stack.removeLast();
+
+      if (pred <= target && target < root.val)
+        return Math.abs(pred - target) < Math.abs(root.val - target) ? (int)pred : root.val;
+
+      pred = root.val;
+      root = root.right;
+    }
+    return (int)pred;
+  }
+}
+```
+
+* [sol2-C++]
+
+```C++
+class Solution {
+public:
+    int closestValue(TreeNode* root, double target) {
+        stack<TreeNode*> st;
+        double pred = -INFINITY;
+        TreeNode* curr = root;
+        int closest = root->val;
+        
+        while (!st.empty() || curr) {
+            while (curr) {
+                st.push(curr);
+                curr = curr->left;
+            }
+            curr = st.top();
+            st.pop();
+            
+            if (abs(target - curr->val) < abs(target - closest)) {
+                closest = curr->val;
+            }
+            
+            if (pred <= target && target < curr->val) {
+                if (abs(target - pred) <= abs(target - curr->val)) {
+                    return (int)pred;
+                } else {
+                    return curr->val;
+                }
+            }
+            
+            pred = curr->val;
+            curr = curr->right;
+        }
+        
+        return closest;
+    }
+};
+```
+
+* [sol2-Go]
+
+```Go
+func closestValue(root *TreeNode, target float64) int {
+    stack := []*TreeNode{}
+    pred := float64(-1 << 63)
+    curr := root
+    closest := root.Val
+    
+    for len(stack) > 0 || curr != nil {
+        for curr != nil {
+            stack = append(stack, curr)
+            curr = curr.Left
+        }
+        curr = stack[len(stack)-1]
+        stack = stack[:len(stack)-1]
+        if abs(target-float64(curr.Val)) < abs(target-float64(closest)) {
+            closest = curr.Val
+        }
+        
+        if pred <= target && target < float64(curr.Val) {
+            if abs(target-pred) <= abs(target-float64(curr.Val)) {
+                return int(pred)
+            } else {
+                return curr.Val
+            }
+        }
+        
+        pred = float64(curr.Val)
+        curr = curr.Right
+    }
+    
+    return closest
+}
+
+func abs(x float64) float64 {
+    if x < 0 {
+        return -x
+    }
+    return x
+}
+```
+
+* [sol2-C]
+
+```C
+typedef struct {
+    struct TreeNode** data;
+    int top;
+    int capacity;
+} Stack;
+
+void initStack(Stack* s, int capacity) {
+    s->data = (struct TreeNode**)malloc(sizeof(struct TreeNode*) * capacity);
+    s->top = -1;
+    s->capacity = capacity;
+}
+
+void pushStack(Stack* s, struct TreeNode* node) {
+    if (s->top + 1 >= s->capacity) {
+        s->capacity *= 2;
+        s->data = (struct TreeNode**)realloc(s->data, sizeof(struct TreeNode*) * s->capacity);
+    }
+    s->data[++s->top] = node;
+}
+
+struct TreeNode* popStack(Stack* s) {
+    if (s->top < 0) return NULL;
+    return s->data[s->top--];
+}
+
+int isEmpty(Stack* s) {
+    return s->top < 0;
+}
+
+double absDouble(double x) {
+    return x < 0 ? -x : x;
+}
+
+int closestValue(struct TreeNode* root, double target) {
+    Stack st;
+    initStack(&st, 100);
+    
+    double pred = -1.0 / 0.0;
+    struct TreeNode* curr = root;
+    int closest = root->val;
+    
+    while (!isEmpty(&st) || curr) {
+        while (curr) {
+            pushStack(&st, curr);
+            curr = curr->left;
+        }
+        curr = popStack(&st);
+        if (absDouble(target - curr->val) < absDouble(target - closest)) {
+            closest = curr->val;
+        }
+        
+        if (pred <= target && target < curr->val) {
+            int result;
+            if (absDouble(target - pred) <= absDouble(target - curr->val)) {
+                result = (int)pred;
+            } else {
+                result = curr->val;
+            }
+            free(st.data);
+            return result;
+        }
+        
+        pred = curr->val;
+        curr = curr->right;
+    }
+    
+    free(st.data);
+    return closest;
+}
+```
+
+* [sol2-JavaScript]
+
+```JavaScript
+var closestValue = function(root, target) {
+    const stack = [];
+    let pred = -Infinity;
+    let curr = root;
+    let closest = root.val;
+    
+    while (stack.length > 0 || curr) {
+        while (curr) {
+            stack.push(curr);
+            curr = curr.left;
+        }
+        curr = stack.pop();
+        
+        if (Math.abs(target - curr.val) < Math.abs(target - closest)) {
+            closest = curr.val;
+        }
+        if (pred <= target && target < curr.val) {
+            if (Math.abs(target - pred) <= Math.abs(target - curr.val)) {
+                return pred;
+            } else {
+                return curr.val;
+            }
+        }
+        
+        pred = curr.val;
+        curr = curr.right;
+    }
+    
+    return closest;
+};
+```
+
+* [sol2-TypeScript]
+
+```TypeScript
+function closestValue(root: TreeNode | null, target: number): number {
+    const stack: TreeNode[] = [];
+    let pred: number = -Infinity;
+    let curr: TreeNode | null = root;
+    let closest: number = root!.val;
+    
+    while (stack.length > 0 || curr) {
+        while (curr) {
+            stack.push(curr);
+            curr = curr.left;
+        }
+        curr = stack.pop()!;
+        if (Math.abs(target - curr.val) < Math.abs(target - closest)) {
+            closest = curr.val;
+        }
+        
+        if (pred <= target && target < curr.val) {
+            if (Math.abs(target - pred) <= Math.abs(target - curr.val)) {
+                return pred;
+            } else {
+                return curr.val;
+            }
+        }
+        
+        pred = curr.val;
+        curr = curr.right;
+    }
+    
+    return closest;
+}
+```
+
+**复杂度分析**
+
+* 时间复杂度：平均情况下 $\mathcal{O}(k)$，最坏的情况下是 $\mathcal{O}(H + k)$，其中 $k$ 是最接近元素的索引。
+* 空间复杂度：最坏的情况是树为非平衡树的情况，栈需要 $\mathcal{O}(H)$ 的空间。
+
+#### 方法三：二分搜索
+
+当我们最接近的元素索引 `k` 远小于树高 `H` 时，方法二比较好。
+
+现在我们考虑另一种极限情况，并在 `k` 相对较大的情况下优化方法一。
+
+使用二进制搜索：如股票目标值小于当前根值，则向左搜索，否则向右搜索。在每一个步骤中选择最接近的值。
+
+![在这里插入图片描述](https://pic.leetcode.cn/9f985b5f325bc8b1112c08bb5e960fcb0b27b5d8e2c9a172627ff5c8e0ea530e-file_1579413461856)
+
+**算法：**
+
+* [sol3-Python]
+
+```Python
+class Solution:
+    def closestValue(self, root: TreeNode, target: float) -> int:
+        closest = root.val
+        while root:
+            closest = min(root.val, closest, key = lambda x: abs(target - x))
+            root = root.left if target < root.val else root.right
+        return closest
+```
+
+* [sol3-Java]
+
+```Java
+class Solution {
+  public int closestValue(TreeNode root, double target) {
+    int val, closest = root.val;
+    while (root != null) {
+      val = root.val;
+      closest = Math.abs(val - target) < Math.abs(closest - target) ? val : closest;
+      root =  target < root.val ? root.left : root.right;
+    }
+    return closest;
+  }
+}
+```
+
+* [sol3-C++]
+
+```C++
+class Solution {
+public:
+    int closestValue(TreeNode* root, double target) {
+        int closest = root->val;
+        
+        while (root) {
+            if (abs(root->val - target) < abs(closest - target)) {
+                closest = root->val;
+            } else if (abs(root->val - target) == abs(closest - target)) {
+                closest = min(closest, root->val);
+            }
+            
+            if (target < root->val) {
+                root = root->left;
+            } else {
+                root = root->right;
+            }
+        }
+        
+        return closest;
+    }
+};
+```
+
+* [sol3-Go]
+
+```Go
+func closestValue(root *TreeNode, target float64) int {
+    closest := root.Val
+    curr := root
+    
+    for curr != nil {
+        diffCurr := abs(target - float64(curr.Val))
+        diffClosest := abs(target - float64(closest))
+        
+        if diffCurr < diffClosest {
+            closest = curr.Val
+        } else if diffCurr == diffClosest && curr.Val < closest {
+            closest = curr.Val
+        }
+        
+        if target < float64(curr.Val) {
+            curr = curr.Left
+        } else {
+            curr = curr.Right
+        }
+    }
+    
+    return closest
+}
+
+func abs(x float64) float64 {
+    if x < 0 {
+        return -x
+    }
+    return x
+}
+```
+
+* [sol3-C]
+
+```C
+int closestValue(struct TreeNode* root, double target) {
+    int closest = root->val;
+    struct TreeNode* curr = root;
+    
+    while (curr) {
+        double diffCurr = fabs(target - curr->val);
+        double diffClosest = fabs(target - closest);
+        
+        if (diffCurr < diffClosest) {
+            closest = curr->val;
+        } else if (diffCurr == diffClosest && curr->val < closest) {
+            closest = curr->val;
+        }
+        
+        if (target < curr->val) {
+            curr = curr->left;
+        } else {
+            curr = curr->right;
+        }
+    }
+    
+    return closest;
+}
+```
+
+* [sol3-JavaScript]
+
+```JavaScript
+var closestValue = function(root, target) {
+    let closest = root.val;
+    let curr = root;
+    
+    while (curr) {
+        const diffCurr = Math.abs(target - curr.val);
+        const diffClosest = Math.abs(target - closest);
+        
+        if (diffCurr < diffClosest) {
+            closest = curr.val;
+        } else if (diffCurr === diffClosest && curr.val < closest) {
+            closest = curr.val;
+        }
+        
+        if (target < curr.val) {
+            curr = curr.left;
+        } else {
+            curr = curr.right;
+        }
+    }
+    
+    return closest;
+};
+```
+
+* [sol3-TypeScript]
+
+```TypeScript
+function closestValue(root: TreeNode | null, target: number): number {
+    let closest: number = root!.val;
+    let curr: TreeNode | null = root;
+    
+    while (curr) {
+        const diffCurr = Math.abs(target - curr.val);
+        const diffClosest = Math.abs(target - closest);
+        
+        if (diffCurr < diffClosest) {
+            closest = curr.val;
+        } else if (diffCurr === diffClosest && curr.val < closest) {
+            closest = curr.val;
+        }
+        
+        if (target < curr.val) {
+            curr = curr.left;
+        } else {
+            curr = curr.right;
+        }
+    }
+    
+    return closest;
+}
+```
+
+**复杂度分析**
+
+* 时间复杂度：$O(H)$。
+* 空间复杂度：$O(1)$。
+

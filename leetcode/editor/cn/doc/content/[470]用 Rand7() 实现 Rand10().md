@@ -1,0 +1,50 @@
+<p>给定方法&#xa0;<code>rand7</code>&#xa0;可生成 <code>[1,7]</code> 范围内的均匀随机整数，试写一个方法&#xa0;<code>rand10</code>&#xa0;生成 <code>[1,10]</code> 范围内的均匀随机整数。</p>
+
+<p>你只能调用&#xa0;<code>rand7()</code>&#xa0;且不能调用其他方法。请不要使用系统的&#xa0;<code>Math.random()</code>&#xa0;方法。</p>
+
+<ol>
+</ol>
+
+<p>每个测试用例将有一个内部参数 <code>n</code>，即你实现的函数 <code>rand10()</code> 在测试时将被调用的次数。请注意，这不是传递给 <code>rand10()</code> 的参数。</p>
+
+<p>&#xa0;</p>
+
+<p><strong>示例 1:</strong></p>
+
+<pre>
+<strong>输入: </strong>1
+<strong>输出: </strong>[2]
+</pre>
+
+<p><strong>示例 2:</strong></p>
+
+<pre>
+<strong>输入: </strong>2
+<strong>输出: </strong>[2,8]
+</pre>
+
+<p><strong>示例 3:</strong></p>
+
+<pre>
+<strong>输入: </strong>3
+<strong>输出: </strong>[3,8,10]
+</pre>
+
+<p>&#xa0;</p>
+
+<p><strong>提示:</strong></p>
+
+<ul>
+	<li><code>1 &lt;= n &lt;= 10<sup>5</sup></code></li>
+</ul>
+
+<p>&#xa0;</p>
+
+<p><strong>进阶:</strong></p>
+
+<ul>
+	<li><code>rand7()</code>调用次数的&#xa0;<a href="https://en.wikipedia.org/wiki/Expected_value" target="_blank">期望值</a>&#xa0;是多少&#xa0;?</li>
+	<li>你能否尽量少调用 <code>rand7()</code> ?</li>
+</ul>
+
+<div><div>Related Topics</div><div><li>数学</li><li>拒绝采样</li><li>概率与统计</li><li>随机化</li></div></div><br><div><li>👍 533</li><li>👎 0</li></div>
