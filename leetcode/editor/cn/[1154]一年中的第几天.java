@@ -28,11 +28,40 @@
 //
 // Related Topics 数学 字符串 👍 155 👎 0
 
-
+/**
+ * 解法1：累加月份
+ */
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public int dayOfYear(String date) {
-        
+        return solution1(date);
+    }
+
+    /**
+     * 累加月份
+     * 时间复杂度 O(1)  固定操作次数
+     * 空间复杂度 O(1)
+     */
+    public int solution1(String date) {
+        int year = Integer.parseInt(date.substring(0, 4));
+        int month = Integer.parseInt(date.substring(5, 7));
+        int day = Integer.parseInt(date.substring(8, 10));
+
+        int[] days = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+        // 判断闰年
+        if (isLeapYear(year)) {
+            days[1] = 29;
+        }
+
+        int ans = day;
+        for (int i = 0; i < month - 1; i++) {
+            ans += days[i];
+        }
+        return ans;
+    }
+
+    private boolean isLeapYear(int year) {
+        return year % 4 == 0 && year % 100 != 0 || year % 400 == 0;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

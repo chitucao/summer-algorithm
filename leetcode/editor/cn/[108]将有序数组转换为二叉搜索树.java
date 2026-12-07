@@ -33,7 +33,6 @@
 //
 // Related Topics 树 二叉搜索树 数组 分治 二叉树 👍 1196 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /**
  * Definition for a binary tree node.
@@ -54,17 +53,17 @@
 import java.util.Random;
 
 /**
- * 解法1：递归dfs
+ * 解法1：分治：取中点为根，递归构建左右子树
  */
 class Solution {
     public TreeNode sortedArrayToBST(int[] nums) {
-        return solution1(nums);
+        return solution0(nums);
     }
 
     /**
-     * 递归构建
-     * 时间复杂度 O(n)     每个数字访问一次
-     * 空间复杂度 O(logn)  主要是栈的空间
+     * 分治：取中点为根，递归构建左右子树
+     * 时间复杂度 O(n)     每个元素建一个节点
+     * 空间复杂度 O(logn)  递归深度等于树高
      * #思路
      * 为了使尽量平衡，可以取（奇数）中间节点或者（偶数）中间节点左/右边的元素为根节点构建，递归构建
      */
@@ -79,12 +78,27 @@ class Solution {
             return null;
         }
 
-        int mid = (l + r) / 2;  // 左边
-//        int mid = (l + r + 1) / 2;  // 右边
-//        int mid = (l + r + random.nextInt(2));  // 随机左右
+        int mid = (l + r) / 2; // 左边
+        //        int mid = (l + r + 1) / 2;  // 右边
+        //        int mid = (l + r + random.nextInt(2));  // 随机左右
         TreeNode root = new TreeNode(nums[mid]);
         root.left = dfs(nums, l, mid - 1);
         root.right = dfs(nums, mid + 1, r);
+        return root;
+    }
+
+    public TreeNode solution0(int[] nums) {
+        return dfs0(nums, 0, nums.length - 1);
+    }
+
+    public TreeNode dfs0(int[] nums, int l, int r) {
+        if (l > r) {
+            return null;
+        }
+        int mid = l + (r - l) / 2;
+        TreeNode root = new TreeNode(nums[mid]);
+        root.left = dfs0(nums, l, mid - 1);
+        root.right = dfs0(nums, mid + 1, r);
         return root;
     }
 }

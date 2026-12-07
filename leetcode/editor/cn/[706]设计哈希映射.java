@@ -44,24 +44,85 @@
 //
 // Related Topics 设计 数组 哈希表 链表 哈希函数 👍 469 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 class MyHashMap {
 
+    //    public MyHashMap() {
+    //        
+    //    }
+    //    
+    //    public void put(int key, int value) {
+    //        
+    //    }
+    //    
+    //    public int get(int key) {
+    //        
+    //    }
+    //    
+    //    public void remove(int key) {
+    //        
+    //    }
+
+    static class Node {
+        int  key;
+        int  value;
+        Node next;
+
+        Node(int key, int value, Node next) {
+            this.key = key;
+            this.value = value;
+            this.next = next;
+        }
+    }
+
+    // 取质数，分散更均匀
+    private static final int SIZE   = 769;
+
+    Node[]                   bucket = new Node[SIZE];
+
     public MyHashMap() {
-        
+
     }
-    
+
+    // 这里有两种场景，先判断更新，后头插
     public void put(int key, int value) {
-        
+        int h = hash(key);
+        for (Node cur = bucket[h]; cur != null; cur = cur.next) {
+            if (cur.key == key) {
+                cur.value = value;
+                return;
+            }
+        }
+        // 注意是头插，不要遗漏后面的节点
+        bucket[h] = new Node(key, value, bucket[h]);
     }
-    
+
     public int get(int key) {
-        
+        int h = hash(key);
+        for (Node cur = bucket[h]; cur != null; cur = cur.next) {
+            if (cur.key == key) {
+                return cur.value;
+            }
+        }
+        return -1;
     }
-    
+
+    // 用虚拟头节点处理链表的删除
     public void remove(int key) {
-        
+        int h = hash(key);
+        Node dummy = new Node(-1, -1, bucket[h]);
+        for (Node prev = dummy; prev.next != null; prev = prev.next) {
+            if (prev.next.key == key) {
+                prev.next = prev.next.next;
+                break; // 记得break
+            }
+        }
+        // 头节点被删掉时，把桶指向新的头节点
+        bucket[h] = dummy.next;
+    }
+
+    private int hash(int key) {
+        return key % SIZE;
     }
 }
 

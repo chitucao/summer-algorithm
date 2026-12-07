@@ -38,11 +38,35 @@
 //
 // Related Topics 哈希表 字符串 计数 👍 1038 👎 0
 
-
+/**
+ * 解法1：字符计数
+ */
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public boolean canConstruct(String ransomNote, String magazine) {
-        
+        return solution1(ransomNote, magazine);
     }
+
+    /**
+     * 字符计数
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(1)  字符集的大小
+     */
+    public boolean solution1(String ransomNote, String magazine) {
+        if (ransomNote.length() > magazine.length()) {
+            return false;
+        }
+        int[] chars = new int[26];  // 注意数组的初始化
+        for (char ch : magazine.toCharArray()) {
+            chars[ch - 'a']++;
+        }
+        for (char ch : ransomNote.toCharArray()) {
+            if (--chars[ch - 'a'] < 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
 }
 //leetcode submit region end(Prohibit modification and deletion)

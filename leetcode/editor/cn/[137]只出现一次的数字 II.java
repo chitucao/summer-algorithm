@@ -30,11 +30,34 @@
 //
 // Related Topics 位运算 数组 👍 1388 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
+
+/**
+ * 解法1：位运算
+ */
 class Solution {
     public int singleNumber(int[] nums) {
-        
+        return solution1(nums);
+    }
+
+    /**
+     * 位运算
+     * 时间复杂度 O(n) 32n
+     * 空间复杂度 O(1)
+     * #思路 按位累计1的数量，然后对3取模
+     */
+    public int solution1(int[] nums) {
+        int ans = 0;
+        for (int i = 0; i < 32; i++) {
+            int count = 0;
+            for (int num : nums) {
+                count += (num >>> i) & 1;
+            }
+            if (count % 3 == 1) {
+                ans |= 1 << i;
+            }
+        }
+        return ans;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

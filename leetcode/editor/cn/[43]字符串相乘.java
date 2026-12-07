@@ -28,61 +28,47 @@
 //
 // Related Topics 数学 字符串 模拟 👍 1094 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 
 import java.util.Objects;
 
 /**
  * 解法1：做加法
- * 解法2：做乘法
  */
 class Solution {
     public String multiply(String num1, String num2) {
-        return solution0(num1, num2);
+        return solution1(num1, num2);
     }
 
     /**
      * 做加法
-     */
-    public String solution1(String num1, String num2) {
-        return null;
-    }
-
-    /**
-     * 做乘法
      * 时间复杂度 O(mn)
      * 空间复杂度 O(m+n)
-     * #思路
-     * 定义m+n数组，一次遍历从尾到头，累加每位乘积
-     * 二次遍历，每位取模并累加到前一位
-     * 三次遍历，添加到字符串
+     * #思路 按位相乘，个位累加到res[i+j+1]，进位加到res[i+j]
      */
-    public String solution2(String num1, String num2) {
-        if (Objects.equals(num1, "0") || Objects.equals(num2, "0")) {
+    public String solution1(String num1, String num2) {
+        if ("0".equals(num1) || "0".equals(num2)) {
             return "0";
         }
+        int m = num1.length(), n = num2.length();
+        int[] res = new int[m + n];
 
-        int m = num1.length();
-        int n = num2.length();
-
-        int[] nums = new int[m + n];
+        // 第一遍：每一对数字相乘，直接累加到对应的位，不处理进位
         for (int i = m - 1; i >= 0; i--) {
             for (int j = n - 1; j >= 0; j--) {
-                nums[i + j + 1] += (num1.charAt(i) - '0') * (num2.charAt(j) - '0'); // 注意这里的累加逻辑 +=
+                res[i + j + 1] += (num1.charAt(i) - '0') * (num2.charAt(j) - '0');
             }
         }
 
-        for (int i = m + n - 1; i > 0; i--) {
-            nums[i - 1] += nums[i] / 10;
-            nums[i] = nums[i] % 10;
+        // 第二遍：从低位到高位统一进位
+        for (int k = m + n - 1; k > 0; k--) {
+            res[k - 1] += res[k] / 10;
+            res[k] %= 10;
         }
 
-        int begin = nums[0] == 0 ? 1 : 0;
-
         StringBuilder sb = new StringBuilder();
-        for (int i = begin; i < m + n; i++) {
-            sb.append(nums[i]);
+        for (int k = res[0] == 0 ? 1 : 0; k < m + n; k++) {
+            sb.append(res[k]);
         }
         return sb.toString();
     }
@@ -91,25 +77,26 @@ class Solution {
         if (Objects.equals(num1, "0") || Objects.equals(num2, "0")) {
             return "0";
         }
-        int m = num1.length();
-        int n = num2.length();
 
-        int[] nums = new int[m + n];
-        for (int i = m - 1; i >= 0; i--) {
-            for (int j = n - 1; j >= 0; j--) {
-                nums[i + j + 1] += (num1.charAt(i) - '0') * (num2.charAt(j) - '0');
+        int n1 = num1.length();
+        int n2 = num2.length();
+
+        int[] res = new int[n1 + n2];
+        for (int i = n1 - 1; i >= 0; i--) {
+            int a = num1.charAt(i) - '0';
+            for (int j = n2 - 1; j >= 0; j--) {
+                int b = num2.charAt(j) - '0';
+                int sum = res[i + j + 1] + a * b; // 加上这一位已经累积的值
+                res[i + j + 1] = sum % 10; // 个位留在这里
+                res[i + j] += sum / 10; // 进位加到前一位
             }
         }
 
-        for (int i = m + n - 1; i > 0; i--) {
-            nums[i - 1] += nums[i] / 10;
-            nums[i] %= 10;
-        }
-
-        int begin = nums[0] == 0 ? 1 : 0;
         StringBuilder sb = new StringBuilder();
-        for (int i = begin; i < m + n; i++) {
-            sb.append(nums[i]);
+        // 开始的位置
+        int idx = res[0] == 0 ? 1 : 0;
+        for (; idx < res.length; idx++) {
+            sb.append(res[idx]);
         }
         return sb.toString();
     }

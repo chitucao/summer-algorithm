@@ -42,7 +42,6 @@
 //
 // Related Topics 位运算 树 二分查找 二叉树 👍 1338 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /**
  * Definition for a binary tree node.
@@ -59,9 +58,40 @@
  *     }
  * }
  */
+
+/**
+ * 解法1：递归公式剪枝
+ */
 class Solution {
     public int countNodes(TreeNode root) {
-        
+        return solution1(root);
+    }
+
+    /**
+    * 递归公式剪枝
+    * 时间复杂度 O(log²n)
+    * 空间复杂度 O(logn)
+    * #思路 利用完全二叉树性质：最左深度 == 最右深度 时为满二叉树，直接套公式
+    */
+    public int solution1(TreeNode root) {
+        if (root == null) {
+            return 0;
+        }
+
+        // 这里有个可以减枝的情况，就是左右边长度一致就是完全二叉树，可以使用公式，n->logn
+        int lh = 0, rh = 0;
+        // 这里从根节点开始出发
+        for (TreeNode left = root; left != null; left = left.left) {
+            lh++;
+        }
+        for (TreeNode right = root; right != null; right = right.right) {
+            rh++;
+        }
+        if (lh == rh) {
+            return (1 << lh) - 1; // 注意加括号,位运算的优先级比较低
+        }
+
+        return 1 + solution1(root.left) + solution1(root.right);
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

@@ -34,7 +34,6 @@
 //
 // Related Topics 树 深度优先搜索 广度优先搜索 二叉搜索树 二叉树 👍 679 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /**
  * Definition for a binary tree node.
@@ -51,9 +50,40 @@
  *     }
  * }
  */
+
+/**
+ * 解法1：中序遍历
+ */
 class Solution {
     public int getMinimumDifference(TreeNode root) {
-        
+        return solution1(root);
+    }
+
+    /**
+     * 中序遍历
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(n)
+     */
+    int pre = -1;
+    int ans = Integer.MAX_VALUE;
+
+    public int solution1(TreeNode root) {
+        inOrder(root);
+        return ans;
+    }
+
+    public void inOrder(TreeNode root) {
+        if (root == null) {
+            return;
+        }
+        inOrder(root.left);
+        if (pre == -1) {
+            pre = root.val;
+        } else {
+            ans = Math.min(ans, root.val - pre);
+            pre = root.val;
+        }
+        inOrder(root.right);
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

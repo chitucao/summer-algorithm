@@ -48,7 +48,6 @@
 //
 // Related Topics 树 深度优先搜索 广度优先搜索 设计 字符串 二叉树 👍 1043 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /**
  * Definition for a binary tree node.
@@ -59,16 +58,121 @@
  *     TreeNode(int x) { val = x; }
  * }
  */
+
+/**
+ * 解法1：前序dfs pf
+ * 解法2：层序bfs
+ */
 public class Codec {
 
-    // Encodes a tree to a single string.
+    //    // Encodes a tree to a single string.
+    //    public String serialize(TreeNode root) {
+    //        
+    //    }
+    //
+    //    // Decodes your encoded data to tree.
+    //    public TreeNode deserialize(String data) {
+    //        
+    //    }
+
+    private final String SP   = ",";
+    private final String NULL = "#";
+
+    //    /**
+    //     * 前序dfs
+    //     * 时间复杂度 O(n)
+    //     * 空间复杂度 O(n)
+    //     */
+    //    // Encodes a tree to a single string.
+    //    public String serialize(TreeNode root) {
+    //        StringBuilder sb = new StringBuilder();
+    //        serialize(root, sb);
+    //        return sb.toString();
+    //    }
+    //
+    //    // 前序遍历
+    //    private void serialize(TreeNode root, StringBuilder sb) {
+    //        if (root == null) {
+    //            sb.append(NULL).append(SP);
+    //            return;
+    //        }
+    //        sb.append(root.val).append(SP);
+    //        serialize(root.left, sb);
+    //        serialize(root.right, sb);
+    //    }
+    //
+    //    // Decodes your encoded data to tree.
+    //    public TreeNode deserialize(String data) {
+    //        Deque<String> queue = new ArrayDeque<>(Arrays.asList(data.split(SP)));
+    //        return deserialize(queue);
+    //    }
+    //
+    //    // 队列按序取
+    //    private TreeNode deserialize(Deque<String> queue) {
+    //        String val = queue.poll();
+    //        if (Objects.equals(val, NULL)) {
+    //            return null;
+    //        }
+    //        // 同时取三个
+    //        TreeNode root = new TreeNode(Integer.parseInt(val));
+    //        root.left = deserialize(queue);
+    //        root.right = deserialize(queue);
+    //        return root;
+    //    }
+
+    /**
+     * 层序bfs
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(n)
+     * #思路 注意这里的queue都是存放的TreeNode节点
+     */
     public String serialize(TreeNode root) {
-        
+        if (root == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        Queue<TreeNode> queue = new LinkedList(); // 这里要存空数据,所以不能用ArrayQueue
+        queue.offer(root);
+
+        // 注意这个queue会存空值，所以是不需要记录size的
+        while (!queue.isEmpty()) {
+            TreeNode node = queue.poll();
+            if (node == null) {
+                sb.append(NULL).append(SP);
+                continue;
+            }
+            sb.append(node.val).append(SP);
+            queue.offer(node.left);
+            queue.offer(node.right);
+        }
+        return sb.toString();
     }
 
     // Decodes your encoded data to tree.
     public TreeNode deserialize(String data) {
-        
+        if (data == null || data.isEmpty()) {
+            return null;
+        }
+        String[] vals = data.split(SP);
+        TreeNode root = new TreeNode(Integer.parseInt(vals[0]));
+        Queue<TreeNode> queue = new ArrayDeque();
+        queue.offer(root);
+        int i = 1;
+        while (!queue.isEmpty()) {
+            // 这里的node肯定不是空的
+            TreeNode node = queue.poll();
+            if (!Objects.equals(NULL, vals[i])) {
+                node.left = new TreeNode(Integer.parseInt(vals[i]));
+                queue.offer(node.left);
+            }
+            i++;
+            if (!Objects.equals(NULL, vals[i])) {
+                node.right = new TreeNode(Integer.parseInt(vals[i]));
+                queue.offer(node.right);
+            }
+            i++;
+        }
+        return root;
     }
 }
 

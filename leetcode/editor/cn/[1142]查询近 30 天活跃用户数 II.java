@@ -58,5 +58,14 @@
 //
 // Related Topics 数据库 👍 34 👎 0
 
+select ifnull(
+            round(
+                count(distinct session_id) / count(distinct user_id) ,2
+            ),
+        0) as average_sessions_per_user
+from Activity
+where activity_date between '2019-06-28' and '2019-07-27'
+
+
 
 //There is no code of Java type for this problem

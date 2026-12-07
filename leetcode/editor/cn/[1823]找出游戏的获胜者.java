@@ -53,11 +53,63 @@
 //
 // Related Topics 递归 队列 数组 数学 模拟 👍 239 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
+
+/**
+ * 解法1：队列模拟
+ * 解法2：约瑟夫环
+ */
 class Solution {
     public int findTheWinner(int n, int k) {
-        
+        return solution2(n, k);
+    }
+
+    /**
+     * 队列模拟
+     * 时间复杂度 O(nk)
+     * 空间复杂度 O(n)
+     */
+    public int solution1(int n, int k) {
+        Queue<Integer> queue = new ArrayDeque();
+        // 注意是位置，从1开始
+        for (int i = 1; i <= n; i++) {
+            queue.offer(i);
+        }
+        while (queue.size() != 1) {
+            for (int i = 1; i < k; i++) {
+                // 前k-1个数放到队尾
+                queue.offer(queue.poll());
+            }
+            // 第k个数出队
+            queue.poll();
+        }
+        return queue.peek();
+    }
+
+    /**
+     * 数学：约瑟夫环
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(1)
+     * #思路
+     * 人数	这一轮的队伍（从开始数的人写起）	出局	3 排在第几位
+     * 5	1, 2, [3], 4, 5	2	2
+     * 4	[3], 4, 5, 1	4	0
+     * 3	5, 1, [3]	1	2
+     * 2	[3], 5	5	0
+     * 1	[3]		0
+     *
+     * 1 人：位置 0
+     * 2 人：(0 + 2) % 2 = 0
+     * 3 人：(0 + 2) % 3 = 2
+     * 4 人：(2 + 2) % 4 = 0
+     * 5 人：(0 + 2) % 5 = 2     ← 赢家在最开始那一排排第 2 位
+     */
+    public int solution2(int n, int k) {
+        int f = 0;   // 只剩 1 人时，赢家在第 0 位
+        for (int i = 2; i <= n; i++) {
+            f = (f + k) % i;    // 从 i-1 人那一排，换算到 i 人那一排的位置
+        }
+        return f + 1;    // 最开始那一排是 1..n，第 f 位就是编号 f+1
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

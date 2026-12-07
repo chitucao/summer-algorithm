@@ -28,11 +28,44 @@
 //
 // Related Topics 数组 👍 505 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public int findMaxConsecutiveOnes(int[] nums) {
-        
+        return solution2(nums);
+    }
+
+    /**
+     * 一次遍历
+     * 时间复杂度 O(n)
+     * 空间复杂度 O(1)
+     */
+    public int solution1(int[] nums) {
+        int n = nums.length, ans = 0, i = 0;
+        while (i < n) {
+            if (nums[i] == 0) {
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i < n && nums[i] == 1) {
+                i++;
+            }
+            ans = Math.max(ans, i - start); // 这一段是 [start, i)
+        }
+        return ans;
+    }
+
+    public int solution2(int[] nums) {
+        int count = 0, ans = 0;
+        for (int num : nums) {
+            if (num == 0) {
+                count = 0;
+            } else {
+                count++;
+                ans = Math.max(count, ans);
+            }
+        }
+        return ans;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

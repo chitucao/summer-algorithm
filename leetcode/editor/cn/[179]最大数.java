@@ -28,11 +28,47 @@
 //
 // Related Topics 贪心 数组 字符串 排序 👍 1072 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public String largestNumber(int[] nums) {
+        return solution1(nums);
+    }
 
+    /**
+     * 自定义字符串排序
+     * 时间复杂度 O(nlogn * L)  L表示字符串的长度
+     *
+     */
+    public String solution1(int[] nums) {
+        String[] strs = new String[nums.length];
+        for (int i = 0; i < nums.length; i++) {
+            strs[i] = String.valueOf(nums[i]);
+        }
+        // 降序，大的在前面
+        Arrays.sort(strs, (a, b) -> (b + a).compareTo(a + b));
+        // 这里也可以也不新建临时字符串，通过逐位比较的方式
+        //        Arrays.sort(strs, this::compare);
+        if (Objects.equals(strs[0], "0")) {
+            return "0";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (String str : strs) {
+            sb.append(str);
+        }
+        return sb.toString();
+    }
+
+    private int compare(String a, String b) {
+        int la = a.length();
+        int lb = b.length();
+        for (int i = 0; i < la + lb; i++) {
+            char x = i < la ? a.charAt(i) : b.charAt(i - la);
+            char y = i < lb ? b.charAt(i) : a.charAt(i - lb);
+            if (x != y) {
+                return y - x;
+            }
+        }
+        return 0;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

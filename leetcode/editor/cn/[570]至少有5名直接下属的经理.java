@@ -48,6 +48,32 @@
 //+------+ 
 //
 // Related Topics 数据库 👍 47 👎 0
+/**
+ * 解法1：两张表join 然后子查询
+ * 解法2：两张表join 然后having
+ * 解法3：直接统计数量然后join pf
+ */
+
+select name from Employee where id in
+(
+select
+    managerId
+from Employee
+group by managerId having count(id) >=5
+)
+
+select e.name from Employee e join
+(
+select
+    managerId
+from Employee
+group by managerId having count(id) >=5
+)  m on e.id = m.managerId
+
+
+
+
+
 
 
 //There is no code of Java type for this problem

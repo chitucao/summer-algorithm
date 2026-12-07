@@ -77,6 +77,7 @@ class Solution {
             sb.append((char) (columnNumber % 26 + 'A'));
             columnNumber = columnNumber / 26;
         }
+        // 注意末尾的加到了前面，需要反转一下
         return sb.reverse().toString();
     }
 }

@@ -34,7 +34,6 @@
 //
 // Related Topics 树 深度优先搜索 二叉树 👍 1401 👎 0
 
-
 //leetcode submit region begin(Prohibit modification and deletion)
 /**
  * Definition for a binary tree node.
@@ -51,9 +50,63 @@
  *     }
  * }
  */
+
+/**
+ * 解法1：枚举所有节点dsf
+ * 解法2：回溯+前缀和 pf
+ */
 class Solution {
     public int pathSum(TreeNode root, int targetSum) {
+        return solution2(root, targetSum);
+    }
 
+    /**
+    * 双重递归：外层枚举起点，内层从起点往下找
+    * 时间复杂度 O(n²)  树退化成链时最坏；平衡树约 O(nlogn)  每个节点都向下枚举所有节点
+    * 空间复杂度 O(h)
+    */
+    public int solution1(TreeNode root, int targetSum) {
+        if (root == null) {
+            return 0;
+        }
+
+        return countFrom(root, targetSum) // 起点是 root
+               + solution1(root.left, targetSum) // 起点在左子树里的任意节点
+               + solution1(root.right, targetSum);// 起点在右子树里的任意节点
+    }
+
+    /** 以 node 为起点往下走，和等于 remain 的路径数 */
+    private int countFrom(TreeNode root, long reamin) {
+        if (root == null) {
+            return 0;
+        }
+        // 找到了也不能停：后面可能有正负抵消，和再次等于目标
+        int cnt = reamin == root.val ? 1 : 0;
+        reamin -= root.val;
+        return cnt + countFrom(root.left, reamin) + countFrom(root.right, reamin);
+    }
+
+    /**
+     * 回溯+前缀和
+     */
+    public int solution2(TreeNode root, int targetSum) {
+        Map<Long, Integer> prefixMap = new HashMap();
+        prefixMap.put(0L, 1); // 空前缀，路径可以从根节点开始
+        return dsf(root, 0L, targetSum, prefixMap);
+    }
+
+    // sum表示当前路径的累加，是回溯操作的变量
+    private int dsf(TreeNode root, long sum, int targetSum, Map<Long, Integer> prefixMap) {
+        if (root == null) {
+            return 0;
+        }
+        sum += root.val;
+        int res = prefixMap.getOrDefault(sum - targetSum, 0);   // 先查：以当前节点结尾的路径数
+        prefixMap.merge(sum, 1, Integer::sum);                  // 再把自己的前缀和加进去，供子孙使用
+        res += dsf(root.left, sum, targetSum, prefixMap);
+        res += dsf(root.right, sum, targetSum, prefixMap);
+        prefixMap.merge(sum, -1, Integer::sum); // 回溯：离开这个节点，撤销(注意左右孩子要用到这个祖先，所以要左右完事了之后再删除)
+        return res;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)

@@ -32,11 +32,29 @@
 //
 // Related Topics 数组 排序 快速排序 👍 177 👎 0
 
-
+/**
+ * 解法1：开始时间排序+比较相邻区间
+ */
 //leetcode submit region begin(Prohibit modification and deletion)
 class Solution {
     public boolean canAttendMeetings(int[][] intervals) {
-        
+        return solution1(intervals);
+    }
+
+    /**
+     * 开始时间排序+比较相邻区间
+     * 时间复杂度 O(nlogn)  排序
+     * 空间复杂度 O(logn)   排序用的栈空间
+     */
+    public boolean solution1(int[][] intervals) {
+        // 按开始时间排序
+        Arrays.sort(intervals, (a, b) -> a[0] - b[0]);
+        for (int i = 1; i < intervals.length; i++) {
+            if (intervals[i][0] < intervals[i - 1][1]) {
+                return false;
+            }
+        }
+        return true;
     }
 }
 //leetcode submit region end(Prohibit modification and deletion)
